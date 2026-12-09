@@ -578,12 +578,15 @@ async function loadAll(){
     terms = (tr.data||[]).map(rowToTerm);
     trash = (th.data||[]).map(r=>({...rowToTerm(r),deletedAt:r.deleted_at?+new Date(r.deleted_at):Date.now()}));
     if(rq.error){
-      console.warn("user_requests table missing — using localStorage fallback", rq.error);
-      useLocalRequests = true;
-      requests = read(RKEY, []);
+      // Do NOT silently fall back to localStorage: that makes requests visible only on this machine.
+      console.error("user_requests load failed", rq.error);
+      useLocalRequests = false;
+      requests = [];
+      toast("โหลดคำขอจาก Supabase ไม่ได้: "+(rq.error.message||rq.error)+" (รันไฟล์ SQL แก้ตาราง user_requests)",1);
     } else {
       useLocalRequests = false;
       requests = (rq.data||[]).map(rowToReq);
+      await migrateLocalRequests();
     }
     if(terms.length===0){
       const rows = SEED.map(([id,abbr,full,thai,desc,cat,ex])=>termToRow({id,abbr,full,thai,desc,cat,ex,...stampNow()}));
@@ -594,25 +597,58 @@ async function loadAll(){
   }catch(e){ console.error(e); ready=false; updateSyncUI(); toast("เชื่อมต่อ Supabase ไม่ได้",1); }
 }
 
+/* One-time rescue: requests that an older build stored only in this browser's localStorage */
+async function migrateLocalRequests(){
+  try{
+    const local = read(RKEY, []);
+    if(!Array.isArray(local) || !local.length) return;
+    const have = new Set(requests.map(r=>r.id));
+    const rows = local.filter(r=>r&&r.id&&!have.has(r.id)).map(reqToRow);
+    if(rows.length){
+      const {error} = await sb.from("user_requests").upsert(rows,{onConflict:"id"});
+      if(error){ console.warn("migrate local requests failed", error); return; }
+      toast("ย้ายคำขอที่ค้างในเครื่องนี้ขึ้น Supabase แล้ว "+rows.length+" รายการ");
+      await refetchRequests();
+    }
+    localStorage.removeItem(RKEY);
+  }catch(e){ console.warn(e); }
+}
+
+async function refetchTerms(){
+  const {data,error} = await sb.from("terms").select("*").order("id");
+  if(!error && data){ terms=data.map(rowToTerm); render(); }
+}
+async function refetchTrash(){
+  const {data,error} = await sb.from("trash").select("*").order("deleted_at",{ascending:false});
+  if(!error && data){ trash=data.map(r=>({...rowToTerm(r),deletedAt:r.deleted_at?+new Date(r.deleted_at):Date.now()})); updateBadge(); if($("ovTrash").classList.contains("show")) renderTrash(); }
+}
+async function refetchRequests(){
+  const {data,error} = await sb.from("user_requests").select("*").order("created_at",{ascending:false});
+  if(!error && data){ requests=data.map(rowToReq); updateReqBadge(); if($("ovRequests").classList.contains("show")) renderRequests(); }
+}
+function refetchAll(){ return Promise.all([refetchTerms(),refetchTrash(),refetchRequests()]); }
+
+let rtChannel=null, rtRetry=0, rtTimer=null;
 function subscribe(){
-  sb.channel("mcp-live")
-    .on("postgres_changes",{event:"*",schema:"public",table:"terms"}, async()=>{
-      const {data} = await sb.from("terms").select("*").order("id");
-      if(data){ terms=data.map(rowToTerm); render(); }
-    })
-    .on("postgres_changes",{event:"*",schema:"public",table:"trash"}, async()=>{
-      const {data} = await sb.from("trash").select("*").order("deleted_at",{ascending:false});
-      if(data){ trash=data.map(r=>({...rowToTerm(r),deletedAt:r.deleted_at?+new Date(r.deleted_at):Date.now()})); updateBadge(); if($("ovTrash").classList.contains("show")) renderTrash(); }
-    })
-    .on("postgres_changes",{event:"*",schema:"public",table:"user_requests"}, async()=>{
-      const {data} = await sb.from("user_requests").select("*").order("created_at",{ascending:false});
-      if(data){ requests=data.map(rowToReq); updateReqBadge(); if($("ovRequests").classList.contains("show")) renderRequests(); }
-    })
+  if(rtChannel){ try{ sb.removeChannel(rtChannel); }catch(e){} rtChannel=null; }
+  rtChannel = sb.channel("mcp-live-"+Math.random().toString(36).slice(2,8))
+    .on("postgres_changes",{event:"*",schema:"public",table:"terms"}, refetchTerms)
+    .on("postgres_changes",{event:"*",schema:"public",table:"trash"}, refetchTrash)
+    .on("postgres_changes",{event:"*",schema:"public",table:"user_requests"}, refetchRequests)
     .subscribe(s=>{
-      if(s==="SUBSCRIBED"){ ready=true; updateSyncUI(); }
-      else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){ ready=false; updateSyncUI(); }
+      if(s==="SUBSCRIBED"){ ready=true; rtRetry=0; updateSyncUI(); refetchAll(); }
+      else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){
+        ready=false; updateSyncUI();
+        clearTimeout(rtTimer);
+        rtTimer=setTimeout(subscribe, Math.min(30000, 1000*Math.pow(2,rtRetry++)));
+      }
     });
 }
+/* Safety net: even if a realtime event is missed (sleep, Wi-Fi drop, table not in publication), re-sync */
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refetchAll(); });
+window.addEventListener("focus",()=>refetchAll());
+window.addEventListener("online",()=>{ subscribe(); });
+setInterval(()=>{ if(!document.hidden) refetchRequests(); }, 15000);
 function updateSyncUI(){ const el=$("syncStatus"); el.classList.toggle("off",!ready); $("syncText").textContent = ready ? t("syncOn") : t("syncOff"); }
 
 /* ---------- Render dictionary ---------- */
@@ -741,11 +777,7 @@ async function saveForm(){
         const row = reqToRow(reqObj);
         const {error} = await sb.from("user_requests").insert(row);
         if(error){
-          if((error.message||"").includes("schema cache") || (error.message||"").includes("does not exist")){
-            useLocalRequests = true;
-            requests.unshift(reqObj);
-            persistLocalRequests();
-          } else throw error;
+          throw error;
         } else {
           requests.unshift(rowToReq(row));
         }
@@ -798,11 +830,7 @@ async function requestDelete(id){
       const row = reqToRow(reqObj);
       const {error} = await sb.from("user_requests").insert(row);
       if(error){
-        if((error.message||"").includes("schema cache") || (error.message||"").includes("does not exist")){
-          useLocalRequests = true;
-          requests.unshift(reqObj);
-          persistLocalRequests();
-        } else throw error;
+        throw error;
       } else {
         requests.unshift(rowToReq(row));
       }
@@ -900,10 +928,7 @@ async function bulkDeleteRequests(){
       } else {
         const {error} = await sb.from("user_requests").delete().eq("id", id);
         if(error){
-          if((error.message||"").includes("schema cache") || (error.message||"").includes("does not exist")){
-            useLocalRequests = true;
-            requests = requests.filter(x=>x.id!==id);
-          } else throw error;
+          throw error;
         } else {
           requests = requests.filter(x=>x.id!==id);
         }
@@ -947,10 +972,7 @@ async function processRequests(action){
           status: r.status, reviewed_at: now, reviewed_by: "admin", updated_at: now
         }).eq("id", id);
         if(error){
-          if((error.message||"").includes("schema cache") || (error.message||"").includes("does not exist")){
-            useLocalRequests = true;
-            persistLocalRequests();
-          } else throw error;
+          throw error;
         }
       }
     }
@@ -971,11 +993,7 @@ async function deleteRequest(id){
     } else {
       const {error} = await sb.from("user_requests").delete().eq("id", id);
       if(error){
-        if((error.message||"").includes("schema cache") || (error.message||"").includes("does not exist")){
-          useLocalRequests = true;
-          requests = requests.filter(x=>x.id!==id);
-          persistLocalRequests();
-        } else throw error;
+        throw error;
       } else {
         requests = requests.filter(x=>x.id!==id);
       }
@@ -1008,10 +1026,7 @@ async function saveEditReq(){
         abbr:o.abbr, full:o.full, thai:o.thai, description:o.desc, cat:o.cat, ex:o.ex, updated_at:new Date().toISOString()
       }).eq("id", editReqId);
       if(error){
-        if((error.message||"").includes("schema cache") || (error.message||"").includes("does not exist")){
-          useLocalRequests = true;
-          persistLocalRequests();
-        } else throw error;
+        throw error;
       }
     }
     shut("ovEditReq"); editReqId=null;
