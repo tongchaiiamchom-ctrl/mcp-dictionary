@@ -622,9 +622,15 @@ async function refetchTrash(){
   const {data,error} = await sb.from("trash").select("*").order("deleted_at",{ascending:false});
   if(!error && data){ trash=data.map(r=>({...rowToTerm(r),deletedAt:r.deleted_at?+new Date(r.deleted_at):Date.now()})); updateBadge(); if($("ovTrash").classList.contains("show")) renderTrash(); }
 }
+let _reqSig = "";
 async function refetchRequests(){
   const {data,error} = await sb.from("user_requests").select("*").order("created_at",{ascending:false});
-  if(!error && data){ requests=data.map(rowToReq); updateReqBadge(); if($("ovRequests").classList.contains("show")) renderRequests(); }
+  if(error || !data) return;
+  const sig = JSON.stringify(data);
+  if(sig === _reqSig) return;           // nothing changed -> don't touch the UI
+  _reqSig = sig;
+  requests=data.map(rowToReq); updateReqBadge();
+  if($("ovRequests").classList.contains("show")) renderRequests();
 }
 function refetchAll(){ return Promise.all([refetchTerms(),refetchTrash(),refetchRequests()]); }
 
@@ -851,9 +857,9 @@ function sortRequests(list){
   });
 }
 function renderRequests(){
-  selectedReqs.clear();
-  $("reqSelectAll").checked = false;
-  updateSelCount();
+  // Keep the admin's ticked rows across auto-refresh (realtime / polling); drop ids that no longer exist.
+  const _ids = new Set(requests.map(r=>r.id));
+  [...selectedReqs].forEach(id=>{ if(!_ids.has(id)) selectedReqs.delete(id); });
   const body = $("reqBody");
   const q = (($("reqSearch")&&$("reqSearch").value)||"").trim().toLowerCase();
   let list = sortRequests(requests);
@@ -861,7 +867,7 @@ function renderRequests(){
     list = list.filter(r=>[r.type,r.abbr,r.full,r.thai,r.cat,r.submittedBy,r.status,r.appVersion]
       .map(x=>String(x||"").toLowerCase()).some(s=>s.includes(q)));
   }
-  if(!list.length){ body.innerHTML = `<tr><td colspan="10" class="none">${esc(t("noRequests"))}</td></tr>`; return; }
+  if(!list.length){ body.innerHTML = `<tr><td colspan="10" class="none">${esc(t("noRequests"))}</td></tr>`; syncReqSelectAll(); updateSelCount(); return; }
   body.innerHTML = list.map(r=>{
     const dateStr = fmtDateTime(r.createdAt);
     const typeLabel = r.type === "ADD" ? (lang==="th"?"เพิ่ม":"ADD") : (lang==="th"?"ลบ":"DELETE");
@@ -870,7 +876,7 @@ function renderRequests(){
       : (lang==="th"?"ปฏิเสธแล้ว":"Rejected");
     const done = r.status==="Approved" || r.status==="Rejected";
     return `<tr data-rid="${esc(r.id)}" data-status="${esc(r.status||"")}" class="${done?"done":""}">
-      <td class="chk"><input type="checkbox" class="req-chk" data-id="${esc(r.id)}"></td>
+      <td class="chk"><input type="checkbox" class="req-chk" data-id="${esc(r.id)}"${selectedReqs.has(r.id)?" checked":""}></td>
       <td><b>${esc(typeLabel)}</b></td>
       <td title="${esc(r.abbr)}">${esc(r.abbr)}</td>
       <td title="${esc(r.full)}">${esc(r.full)}</td>
@@ -882,6 +888,13 @@ function renderRequests(){
       <td><span class="status ${esc((r.status||"").toLowerCase())}">${esc(statusLabel)}</span></td>
     </tr>`;
   }).join("");
+  syncReqSelectAll();
+  updateSelCount();
+}
+function syncReqSelectAll(){
+  const all = document.querySelectorAll(".req-chk");
+  const el = $("reqSelectAll");
+  if(el) el.checked = all.length>0 && [...all].every(c=>c.checked);
 }
 function renderReqStatus(){
   const list = $("reqStatusList");
@@ -1264,7 +1277,7 @@ $("bReqStatus").onclick=()=>{renderReqStatus();open("ovReqStatus")};
 $("reqStatusClose").onclick=()=>shut("ovReqStatus");
 $("bTrash").onclick=()=>{if(!isAdmin)return;renderTrash();open("ovTrash")};
 $("bBackup").onclick=()=>{if(!isAdmin){toast(t("needAdmin"),1);open("ovLogin");return} open("ovBackup")};
-$("bRequests").onclick=()=>{if(!isAdmin)return;renderRequests();open("ovRequests")};
+$("bRequests").onclick=()=>{if(!isAdmin)return;selectedReqs.clear();renderRequests();open("ovRequests")};
 $("bLang").onclick=()=>setLang(lang==="en"?"th":"en");
 $("bTheme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("bAdmin").onclick=()=>{ 
@@ -1337,7 +1350,7 @@ $("reqSelectAll").onchange = e => {
 };
 $("reqBody").onclick = e => {
   const chk = e.target.closest(".req-chk");
-  if(chk){ if(chk.checked) selectedReqs.add(chk.dataset.id); else selectedReqs.delete(chk.dataset.id); updateSelCount(); return; }
+  if(chk){ if(chk.checked) selectedReqs.add(chk.dataset.id); else selectedReqs.delete(chk.dataset.id); syncReqSelectAll(); updateSelCount(); return; }
 };
 $("reqBody").ondblclick = e => {
   const tr = e.target.closest("tr[data-rid]");
