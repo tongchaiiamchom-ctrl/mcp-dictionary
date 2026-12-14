@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- NOTE FOR EDITORS: every edit to this program MUST bump APP_VERSION (Semantic Versioning vMAJOR.MINOR.PATCH),
+     update APP_UPDATED and add a CHANGELOG entry (see "APP VERSIONING POLICY" in the script). Version flows to the Info dialog and Excel export. -->
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -99,6 +101,16 @@ label{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin:16p
 .req-table tr[data-rid]{cursor:pointer}
 .req-table .chk{width:32px}
 .modal.xl{max-width:1100px}
+#ovImport .modal{display:flex;flex-direction:column;overflow:hidden}
+#ovImport .body{flex:1;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}
+#ovImport .body .pv{max-height:none;overflow:visible}
+#ovImport .row{margin-top:18px}
+.pv .r.del{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pv .r.del span{color:var(--mut);margin-left:4px}
+.pv .r.del i{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
+.dh{display:flex;align-items:center;gap:8px;margin:18px 0 0;font-size:13.5px;font-weight:600;color:var(--red)}
+.dh::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.dw{margin:6px 0 0;font-size:12.5px;color:var(--mut)}
 .req-table tr:hover td{background:var(--hover)}
 .req-table tr.done td{opacity:.55}
 .req-table tr.done:hover td{opacity:.75}
@@ -270,8 +282,15 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
   <h2 id="impTitle"></h2>
   <p id="impFile" style="color:var(--mut);font-size:14px;margin:0"></p>
   <div class="sum" id="impSum"></div>
-  <div class="pv" id="impList"></div>
-  <div class="row"><button class="btn" id="impCancel"></button><button class="btn pri" id="impGo"></button></div>
+  <div class="body">
+    <div class="pv" id="impList"></div>
+    <div id="impDelWrap" hidden>
+      <div class="dh" id="impDelHead"></div>
+      <p class="dw" id="impDelWarn" hidden></p>
+      <div class="pv" id="impDelList"></div>
+    </div>
+  </div>
+  <div class="row"><button class="btn" id="impCancel"></button><button class="btn" id="impForce" hidden></button><button class="btn pri" id="impGo"></button></div>
 </div></div>
 
 <!-- Requests Dashboard (Admin) -->
@@ -325,8 +344,8 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
 <!-- App Info -->
 <div class="ov" id="ovInfo"><div class="modal" style="max-width:360px">
   <h2 style="font-size:22px;margin-bottom:4px">MCP Dictionary</h2>
-  <div style="font-size:18px;font-weight:600;margin:12px 0 4px" id="infoVer">Version: v2.2.3</div>
-  <div style="color:var(--mut);font-size:14px;margin-bottom:16px" id="infoUpdated">Last Updated: 07-Dec-26</div>
+  <div style="font-size:18px;font-weight:600;margin:12px 0 4px" id="infoVer">Version: v2.4.2</div>
+  <div style="color:var(--mut);font-size:14px;margin-bottom:16px" id="infoUpdated">Last Updated: 14-Dec-26</div>
   <div style="font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px">
     <span data-i="developedBy">Developed by</span> <span id="devName">Tongchai Iamchom</span><br>
     <span style="font-size:12px">ENG/DC2</span>
@@ -337,18 +356,45 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
 <div id="toast" role="status"></div>
 
 <script>
-/* ========== APP VERSIONING POLICY (Semantic Versioning) ==========
- * Format: MAJOR.MINOR.PATCH  e.g. v2.1.2
- * - PATCH  (2.1.1 → 2.1.2): bugfix / small UI tweak, no new feature
- * - MINOR  (2.1.2 → 2.2.0): new feature, backward compatible
- * - MAJOR  (2.x   → 3.0.0): breaking change (data model / permissions / flow)
+/* ========== APP VERSIONING POLICY (Semantic Versioning 2.0.0 — semver.org) ==========
+ * Format: vMAJOR.MINOR.PATCH  e.g. v2.3.0
+ * - PATCH  (2.3.0 → 2.3.1): bug fix / small UI tweak / text or spelling fix, no new feature
+ * - MINOR  (2.3.1 → 2.4.0): new feature or behaviour, backward compatible  (PATCH resets to 0)
+ * - MAJOR  (2.x   → 3.0.0): breaking change (data model / permissions / flow)  (MINOR, PATCH reset to 0)
+ *
+ * >>> MANDATORY RULE — EVERY TIME THE PROGRAM (HTML / JS / CSS) IS EDITED <<<
+ *   1. Bump APP_VERSION according to the rules above.
+ *   2. Set APP_UPDATED to the date of the edit (format DD-Mon-YY, e.g. 14-Dec-26).
+ *   3. Add a new entry at the TOP of CHANGELOG (same version + date, newest first).
+ *   The new version is then applied automatically to:
+ *     - the Info dialog (Version / Last Updated)
+ *     - the Excel export: filename Raw_Data_<APP_VERSION>.xlsx and the "Version" / "Export Date" columns
+ *     - requests (app_version)
+ *   If APP_VERSION and CHANGELOG[0] disagree, an error is logged to the console.
+ *
  * DO NOT bump version when only dictionary data changes
  * (add / edit / delete terms, approve / reject requests, import / export data).
- * Version tracks the PROGRAM (HTML/JS/CSS). Data is independent.
- * Excel export filename: Raw_Data_<APP_VERSION>.xlsx
- * ================================================================ */
-const APP_VERSION = "v2.2.3";
-const APP_UPDATED = "07-Dec-26";
+ * Version tracks the PROGRAM. Data is independent.
+ * ====================================================================================== */
+const APP_VERSION = "v2.4.2";
+const APP_UPDATED = "14-Dec-26";
+const CHANGELOG = [
+  {version:"v2.4.2", date:"14-Dec-26", changes:[
+    "Import preview: action button states exactly what will happen (Import / Delete / both); zero counts hidden; clearer title and result message"]},
+  {version:"v2.4.1", date:"14-Dec-26", changes:[
+    "Import preview: cleaner layout; missing terms are listed and deleting them now asks for confirmation (no checkbox)"]},
+  {version:"v2.4.0", date:"14-Dec-26", changes:[
+    "Import: terms that are missing from the imported file are listed and (optionally) deleted — moved to Trash, restorable, with Undo"]},
+  {version:"v2.3.0", date:"14-Dec-26", changes:[
+    "Import: added “ignore warnings” option — duplicate abbreviations can be imported as new terms",
+    "Term counts always follow the database (re-fetched after import / undo)",
+    "Search: results ranked by relevance (exact abbreviation first)",
+    "Category names corrected: Procurement, Safety and health (legacy spellings auto-converted)",
+    "Duplicate abbreviation can be added after confirmation (manual add / approve / restore)"]},
+  {version:"v2.2.3", date:"07-Dec-26", changes:["Previous release"]}
+];
+if(!/^v\d+\.\d+\.\d+$/.test(APP_VERSION)||CHANGELOG[0].version!==APP_VERSION||CHANGELOG[0].date!==APP_UPDATED)
+  console.error("VERSION CHECK FAILED: APP_VERSION / APP_UPDATED must match CHANGELOG[0] and use format vX.Y.Z");
 const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmtDate(d){
   if(!d) return "—";
@@ -373,8 +419,11 @@ const SUPABASE_URL = "https://qpmpzxmswwrsikggcdot.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwbXB6eG1zd3dyc2lrZ2djZG90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1NTY0OTIsImV4cCI6MjExMDEzMjQ5Mn0.OKaDoyFTNH0hT-IYgsvhVEaOZk-Y1bJZrye7VgEtfIE";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const CATS = ["Engineering","Procument","Production","Production control","Quality assurance","Safty and health","Other"];
-const SEED = [["T0001","PO","Purchase Order","ใบสั่งซื้อ","เอกสารที่ผู้ซื้อออกให้ผู้ขายเพื่อยืนยันการสั่งซื้อสินค้าและบริการ","Procument",""],["T0002","PR","Purchase Requisition","ใบขอซื้อ","เอกสารที่หน่วยงานภายในใช้ขอให้ฝ่ายจัดซื้อดำเนินการจัดหาสินค้าหรือบริการ","Procument",""],["T0003","QA","Quality Assurance","การประกันคุณภาพ","กระบวนการวางระบบและมาตรการเพื่อป้องกันข้อผิดพลาดด้านคุณภาพ","Quality assurance",""],["T0004","QC","Quality Control","การควบคุมคุณภาพ","กระบวนการตรวจสอบและควบคุมผลิตภัณฑ์ให้เป็นไปตามข้อกำหนด","Quality assurance",""],["T0005","QMS","Quality Management System","ระบบบริหารคุณภาพ","ระบบเอกสารและกระบวนการที่องค์กรใช้บริหารคุณภาพ เช่น ISO 9001","Quality assurance",""],["T0006","SOP","Standard Operating Procedure","ขั้นตอนการปฏิบัติงานมาตรฐาน","เอกสารกำหนดวิธีปฏิบัติงานอย่างเป็นขั้นตอนเพื่อให้ผลลัพธ์สม่ำเสมอ","Quality assurance",""],["T0007","WI","Work Instruction","วิธีการปฏิบัติงาน","เอกสารอธิบายขั้นตอนทำงานแบบละเอียดสำหรับงานหนึ่ง ๆ หน้างาน","Quality assurance",""],["T0008","OEE","Overall Equipment Effectiveness","ประสิทธิผลโดยรวมของเครื่องจักร","ตัวชี้วัดคำนวณจาก Availability × Performance × Quality","Production",""],["T0009","WIP","Work in Process","งานระหว่างผลิต","สินค้าที่อยู่ระหว่างกระบวนการผลิต ยังไม่เป็นสินค้าสำเร็จรูป","Production",""],["T0010","MP","Mass Production","การผลิตจำนวนมาก","ขั้นตอนผลิตสินค้าตามปริมาณจริงหลังผ่านการพัฒนาและอนุมัติแล้ว","Production",""],["T0011","PP","Pre-Production","การผลิตก่อนเริ่มผลิตจริง","การผลิตทดลองจำนวนน้อยเพื่อยืนยันกระบวนการก่อนเข้า MP","Engineering",""],["T0012","ECR","Engineering Change Request","ใบขอเปลี่ยนแปลงทางวิศวกรรม","เอกสารขอเสนอให้เปลี่ยนแบบหรือข้อกำหนด เพื่อพิจารณาอนุมัติ","Engineering",""],["T0013","DWG","Drawing","แบบ/ภาพเขียนแบบ","เอกสารแสดงรูปร่าง ขนาด และพิกัดความเผื่อของชิ้นงาน","Engineering",""],["T0014","CAD","Computer-Aided Design","การออกแบบด้วยคอมพิวเตอร์","ซอฟต์แวร์ช่วยออกแบบและเขียนแบบ 2D/3D เช่น AutoCAD, SolidWorks","Engineering",""]];
+const CATS = ["Engineering","Procurement","Production","Production control","Quality assurance","Safety and health","Other"];
+// legacy (misspelled) category names -> correct names
+const LEGACY_CAT = {"procument":"Procurement","safty and health":"Safety and health"};
+const fixCat = c => { const v=String(c==null?"":c).replace(/\s+/g," ").trim(); return LEGACY_CAT[v.toLowerCase()]||c; };
+const SEED = [["T0001","PO","Purchase Order","ใบสั่งซื้อ","เอกสารที่ผู้ซื้อออกให้ผู้ขายเพื่อยืนยันการสั่งซื้อสินค้าและบริการ","Procurement",""],["T0002","PR","Purchase Requisition","ใบขอซื้อ","เอกสารที่หน่วยงานภายในใช้ขอให้ฝ่ายจัดซื้อดำเนินการจัดหาสินค้าหรือบริการ","Procurement",""],["T0003","QA","Quality Assurance","การประกันคุณภาพ","กระบวนการวางระบบและมาตรการเพื่อป้องกันข้อผิดพลาดด้านคุณภาพ","Quality assurance",""],["T0004","QC","Quality Control","การควบคุมคุณภาพ","กระบวนการตรวจสอบและควบคุมผลิตภัณฑ์ให้เป็นไปตามข้อกำหนด","Quality assurance",""],["T0005","QMS","Quality Management System","ระบบบริหารคุณภาพ","ระบบเอกสารและกระบวนการที่องค์กรใช้บริหารคุณภาพ เช่น ISO 9001","Quality assurance",""],["T0006","SOP","Standard Operating Procedure","ขั้นตอนการปฏิบัติงานมาตรฐาน","เอกสารกำหนดวิธีปฏิบัติงานอย่างเป็นขั้นตอนเพื่อให้ผลลัพธ์สม่ำเสมอ","Quality assurance",""],["T0007","WI","Work Instruction","วิธีการปฏิบัติงาน","เอกสารอธิบายขั้นตอนทำงานแบบละเอียดสำหรับงานหนึ่ง ๆ หน้างาน","Quality assurance",""],["T0008","OEE","Overall Equipment Effectiveness","ประสิทธิผลโดยรวมของเครื่องจักร","ตัวชี้วัดคำนวณจาก Availability × Performance × Quality","Production",""],["T0009","WIP","Work in Process","งานระหว่างผลิต","สินค้าที่อยู่ระหว่างกระบวนการผลิต ยังไม่เป็นสินค้าสำเร็จรูป","Production",""],["T0010","MP","Mass Production","การผลิตจำนวนมาก","ขั้นตอนผลิตสินค้าตามปริมาณจริงหลังผ่านการพัฒนาและอนุมัติแล้ว","Production",""],["T0011","PP","Pre-Production","การผลิตก่อนเริ่มผลิตจริง","การผลิตทดลองจำนวนน้อยเพื่อยืนยันกระบวนการก่อนเข้า MP","Engineering",""],["T0012","ECR","Engineering Change Request","ใบขอเปลี่ยนแปลงทางวิศวกรรม","เอกสารขอเสนอให้เปลี่ยนแบบหรือข้อกำหนด เพื่อพิจารณาอนุมัติ","Engineering",""],["T0013","DWG","Drawing","แบบ/ภาพเขียนแบบ","เอกสารแสดงรูปร่าง ขนาด และพิกัดความเผื่อของชิ้นงาน","Engineering",""],["T0014","CAD","Computer-Aided Design","การออกแบบด้วยคอมพิวเตอร์","ซอฟต์แวร์ช่วยออกแบบและเขียนแบบ 2D/3D เช่น AutoCAD, SolidWorks","Engineering",""]];
 
 const TKEY="mcpDict.theme", LKEY="mcpDict.lang", HKEY="mcpDict.history";
 const $ = id => document.getElementById(id);
@@ -405,7 +454,7 @@ en:{
   copy:"Copy", edit:"Edit", del:"Delete", close:"Close", cancel:"Cancel", save:"Save", submitReq:"Submit Request",
   addTitle:"Add new term", editTitle:"Edit term", reqAddTitle:"Request new term",
   lAbbr:"Abbreviation", lFull:"Full name", lThai:"Thai meaning", lDesc:"Description", lCat:"Category", lEx:"Example",
-  added:"Term added", edited:"Term updated", reqSubmitted:"Request submitted successfully", dup:a=>"“"+a+"” already exists",
+  added:"Term added", edited:"Term updated", reqSubmitted:"Request submitted successfully", dup:a=>"“"+a+"” already exists", dupConfirm:a=>"“"+a+"” already exists. Add it anyway?",
   copied:"Copied", copyFail:"Couldn’t copy", trashed:"Moved to trash", confirmTrash:a=>"Submit a request to delete “"+a+"”?",
   confirmRestore:a=>"Restore “"+a+"”?", confirmForever:a=>"Permanently delete “"+a+"”?", restored:"Term restored",
   toDark:"Dark mode", toLight:"Light mode", histTitle:"Search history", histEmpty:"No searches yet", clearAll:"Clear all", remove:"Remove",
@@ -413,10 +462,12 @@ en:{
   emptyTrash:"Delete all", confirmEmpty:n=>"Permanently delete "+n+" terms?", bkTitle:"Export / Import", exportH:"Export", importH:"Import",
   drop:"Drop Excel here or click", xlsxFail:"Need internet for Excel", exported:"Exported",
   eReq:"Required", eCat:"Choose a category", syncOn:"Online", syncOff:"Offline", confirmLogout:"Switch back to User Mode?",
-  impTitle:"Review before import", impBlock:"Can’t import this file", impBlockNote:n=>n+" row"+(n>1?"s":"")+" with invalid data. Fix the file and import again.",
-  impSame:"Your data already matches this file", impGo:n=>"Import "+n+" change"+(n>1?"s":""), sNew:"New", sUpd:"Updated", more:n=>"+"+n+" more",
+  impTitle:"Review changes", impBlock:"Can’t import this file", impBlockNote:n=>n+" row"+(n>1?"s":"")+" with invalid data. Fix the file and import again.",
+  impSame:"Your data already matches this file", impGo:n=>"Import "+n+" change"+(n>1?"s":""), impAct:(n,d)=>(n?"Import "+n:"")+(n&&d?" · ":"")+(d?"Delete "+d:"")+(n&&d?"":(n||d)>1?" items":" item"), sNew:"New", sUpd:"Updated", sDup:"Duplicates", sSkip:"Skipped", more:n=>"+"+n+" more",
+  impForce:n=>"Ignore warnings & import "+n, impForceNote:"Duplicates will be added as new terms; other invalid rows are skipped.", dupTag:n=>"Duplicate of row "+n+" · will be added as a new term", skipTag:"Skipped",
   rowN:n=>"Row "+n, eMissing:l=>"Missing: "+l, eDupFile:n=>"Duplicate of row "+n, eConflict:id=>"Abbreviation already used by "+id,
-  eBadCat:v=>"Invalid category “"+v+"”", imported:(a,u)=>"✓ Data updated: "+a+" added · "+u+" changed", undoImport:"Undo", undone:"Import undone",
+  eBadCat:v=>"Invalid category “"+v+"”", imported:(a,u,d)=>(a+u)?"✓ Data updated: "+a+" added · "+u+" changed"+(d?" · "+d+" deleted":""):"✓ Deleted "+d+" term"+(d>1?"s":"")+" (moved to Trash)",
+  sDel:"Deleted", impDelHead:n=>n+" term"+(n>1?"s":"")+" not in this file will be deleted", impDelWarn:"Many terms will be deleted — make sure this is the complete file.", impDelConfirm:(n,s)=>"Delete "+n+" term"+(n>1?"s":"")+" that are not in this file?\n\n"+s+"\n\nThey will be moved to Trash and can be restored.", delTag:"Will be deleted", undoImport:"Undo", undone:"Import undone",
   emptyFile:"No data rows found in this file", bigFile:"This file is too large", badFile:"Can’t read this file",
   saveFail:m=>"Save failed: "+m, noPerm:"Not saved — the database refused the write (check Supabase permissions / RLS policy)", importing:"Importing…",
   loginFail:"Incorrect password", logoutOk:"Logged out — now in User Mode", adminOk:"Admin Mode activated",
@@ -447,10 +498,13 @@ th:{
   emptyTrash:"ลบทั้งหมด", confirmEmpty:n=>"ลบ "+n+" รายการถาวร?", bkTitle:"ส่งออก / นำเข้า", exportH:"ส่งออก", importH:"นำเข้า",
   drop:"ลากไฟล์ Excel มาวาง หรือคลิก", xlsxFail:"ต้องมีอินเทอร์เน็ตสำหรับ Excel", exported:"ส่งออกแล้ว",
   eReq:"จำเป็นต้องกรอก", eCat:"เลือกหมวดหมู่", syncOn:"ออนไลน์", syncOff:"ออฟไลน์", confirmLogout:"ต้องการกลับไปเป็นโหมดผู้ใช้หรือไม่?",
-  impTitle:"ตรวจสอบก่อนนำเข้า", impBlock:"ไม่สามารถนำเข้าไฟล์นี้", impBlockNote:n=>"มี "+n+" แถวที่ข้อมูลไม่ถูกต้อง",
-  impSame:"ข้อมูลตรงกับไฟล์นี้แล้ว", impGo:n=>"นำเข้า "+n+" รายการ", sNew:"ใหม่", sUpd:"อัปเดต", more:n=>"+"+n+" เพิ่มเติม",
+  impTitle:"ตรวจสอบการเปลี่ยนแปลง", impBlock:"ไม่สามารถนำเข้าไฟล์นี้", impBlockNote:n=>"มี "+n+" แถวที่ข้อมูลไม่ถูกต้อง",
+  impSame:"ข้อมูลตรงกับไฟล์นี้แล้ว", impGo:n=>"นำเข้า "+n+" รายการ", impAct:(n,d)=>(n&&d)?"นำเข้า "+n+" · ลบ "+d+" รายการ":n?"นำเข้า "+n+" รายการ":"ลบ "+d+" รายการ", sNew:"ใหม่", sUpd:"อัปเดต", sDup:"ซ้ำ", sSkip:"ข้าม", more:n=>"+"+n+" เพิ่มเติม",
+  impForce:n=>"ไม่สนใจคำเตือน แล้วนำเข้า "+n+" รายการ", impForceNote:"คำซ้ำจะถูกเพิ่มเป็นรายการใหม่ ส่วนแถวที่ข้อมูลไม่ถูกต้องอย่างอื่นจะถูกข้าม", dupTag:n=>"ซ้ำกับแถว "+n+" · จะเพิ่มเป็นรายการใหม่", skipTag:"ข้าม",
+  dupConfirm:a=>"“"+a+"” มีอยู่แล้ว ต้องการเพิ่มซ้ำหรือไม่?",
   rowN:n=>"แถว "+n, eMissing:l=>"ขาด: "+l, eDupFile:n=>"ซ้ำกับแถว "+n, eConflict:id=>"คำย่อถูกใช้โดย "+id,
-  eBadCat:v=>"หมวดหมู่ไม่ถูกต้อง “"+v+"”", imported:(a,u)=>"✓ อัปเดตข้อมูล: เพิ่ม "+a+" · แก้ไข "+u, undoImport:"เลิกทำ", undone:"เลิกทำแล้ว",
+  eBadCat:v=>"หมวดหมู่ไม่ถูกต้อง “"+v+"”", imported:(a,u,d)=>(a+u)?"✓ อัปเดตข้อมูล: เพิ่ม "+a+" · แก้ไข "+u+(d?" · ลบ "+d:""):"✓ ลบแล้ว "+d+" คำ (ย้ายไปถังขยะ)",
+  sDel:"ลบ", impDelHead:n=>"คำที่ไม่มีในไฟล์นี้ "+n+" คำ จะถูกลบ", impDelWarn:"จะมีคำถูกลบจำนวนมาก ตรวจสอบให้แน่ใจว่าเป็นไฟล์ฉบับสมบูรณ์", impDelConfirm:(n,s)=>"ยืนยันลบ "+n+" คำที่ไม่มีในไฟล์นี้?\n\n"+s+"\n\nคำเหล่านี้จะถูกย้ายไปถังขยะ และกู้คืนได้", delTag:"จะถูกลบ", undoImport:"เลิกทำ", undone:"เลิกทำแล้ว",
   emptyFile:"ไม่พบข้อมูลในไฟล์", bigFile:"ไฟล์ใหญ่เกินไป", badFile:"อ่านไฟล์นี้ไม่ได้",
   saveFail:m=>"บันทึกไม่สำเร็จ: "+m, noPerm:"ไม่สามารถบันทึกได้ (ตรวจสอบสิทธิ์ Supabase)", importing:"กำลังนำเข้า…",
   loginFail:"รหัสผ่านไม่ถูกต้อง", logoutOk:"ออกจากระบบ — อยู่ในโหมดผู้ใช้", adminOk:"เปิดโหมดแอดมินแล้ว",
@@ -552,7 +606,7 @@ function logoutAdmin(){
 
 /* ---------- Data mapping ---------- */
 function termToRow(x){return{id:x.id,abbr:x.abbr,full:x.full,thai:x.thai,description:x.desc||"",cat:x.cat,ex:x.ex||"",updated_at:x.updatedAt||new Date().toISOString(),updated_by:x.updatedBy||""}}
-function rowToTerm(r){return{id:r.id,abbr:r.abbr,full:r.full,thai:r.thai,desc:r.description||"",cat:r.cat,ex:r.ex||"",updatedAt:r.updated_at,updatedBy:r.updated_by}}
+function rowToTerm(r){return{id:r.id,abbr:r.abbr,full:r.full,thai:r.thai,desc:r.description||"",cat:fixCat(r.cat),ex:r.ex||"",updatedAt:r.updated_at,updatedBy:r.updated_by}}
 function trashToRow(x){return{...termToRow(x),deleted_at:new Date(x.deletedAt||Date.now()).toISOString()}}
 function reqToRow(r){return{
   id:r.id, type:r.type, abbr:r.abbr, full:r.full, thai:r.thai, description:r.desc||"", cat:r.cat, ex:r.ex||"",
@@ -622,15 +676,9 @@ async function refetchTrash(){
   const {data,error} = await sb.from("trash").select("*").order("deleted_at",{ascending:false});
   if(!error && data){ trash=data.map(r=>({...rowToTerm(r),deletedAt:r.deleted_at?+new Date(r.deleted_at):Date.now()})); updateBadge(); if($("ovTrash").classList.contains("show")) renderTrash(); }
 }
-let _reqSig = "";
 async function refetchRequests(){
   const {data,error} = await sb.from("user_requests").select("*").order("created_at",{ascending:false});
-  if(error || !data) return;
-  const sig = JSON.stringify(data);
-  if(sig === _reqSig) return;           // nothing changed -> don't touch the UI
-  _reqSig = sig;
-  requests=data.map(rowToReq); updateReqBadge();
-  if($("ovRequests").classList.contains("show")) renderRequests();
+  if(!error && data){ requests=data.map(rowToReq); updateReqBadge(); if($("ovRequests").classList.contains("show")) renderRequests(); }
 }
 function refetchAll(){ return Promise.all([refetchTerms(),refetchTrash(),refetchRequests()]); }
 
@@ -670,6 +718,15 @@ function render(){
   else if(termSort==="za") list.sort((a,b)=>b.abbr.localeCompare(a.abbr));
   else if(termSort==="new") list.sort((a,b)=>new Date(b.updatedAt||0)-new Date(a.updatedAt||0));
   else if(termSort==="old") list.sort((a,b)=>new Date(a.updatedAt||0)-new Date(b.updatedAt||0));
+  if(q){ // relevance: exact abbreviation first, then closest matches (stable sort keeps the chosen order for ties)
+    const nq=norm(q), wordStart=(s,k)=>s.split(/[\s\/\-_.,()]+/).some(w=>w.startsWith(k));
+    const rank=x=>{ const a=norm(x.abbr), f=norm(x.full);
+      if(a===nq) return 0; if(a.startsWith(nq)) return 1; if(wordStart(a,nq)) return 2; if(a.includes(nq)) return 3;
+      if(f===nq) return 4; if(f.startsWith(nq)) return 5; if(wordStart(f,nq)) return 6; if(f.includes(nq)) return 7;
+      if(norm(x.thai).includes(nq)) return 8; return 9; };
+    const rk=new Map(list.map(x=>[x.id,rank(x)]));
+    list.sort((a,b)=>rk.get(a.id)-rk.get(b.id));
+  }
   $("count").textContent = t("count", terms.length);
   $("hero").classList.toggle("compact", !!(q||browse));
   $("catsBar").hidden = !(q||browse);
@@ -744,7 +801,7 @@ async function saveForm(){
   let bad=null;
   if(!isAdmin && !requester){setErr("fRequester",t("eReq"));bad="fRequester"}
   if(!o.abbr){setErr("fAbbr",t("eReq"));bad=bad||"fAbbr"}
-  else if(terms.some(x=>x.id!==editId && norm(x.abbr)===norm(o.abbr))){setErr("fAbbr",t("dup",o.abbr));bad=bad||"fAbbr"}
+  else if(isAdmin && terms.some(x=>x.id!==editId && norm(x.abbr)===norm(o.abbr)) && !confirm(t("dupConfirm",o.abbr))){setErr("fAbbr",t("dup",o.abbr));bad=bad||"fAbbr"}
   if(!o.full){setErr("fFull",t("eReq"));bad=bad||"fFull"}
   if(!o.thai){setErr("fTh",t("eReq"));bad=bad||"fTh"}
   if(!CATS.includes(o.cat)){setErr("fCat",t("eCat"));bad=bad||"fCat"}
@@ -857,9 +914,9 @@ function sortRequests(list){
   });
 }
 function renderRequests(){
-  // Keep the admin's ticked rows across auto-refresh (realtime / polling); drop ids that no longer exist.
-  const _ids = new Set(requests.map(r=>r.id));
-  [...selectedReqs].forEach(id=>{ if(!_ids.has(id)) selectedReqs.delete(id); });
+  selectedReqs.clear();
+  $("reqSelectAll").checked = false;
+  updateSelCount();
   const body = $("reqBody");
   const q = (($("reqSearch")&&$("reqSearch").value)||"").trim().toLowerCase();
   let list = sortRequests(requests);
@@ -867,7 +924,7 @@ function renderRequests(){
     list = list.filter(r=>[r.type,r.abbr,r.full,r.thai,r.cat,r.submittedBy,r.status,r.appVersion]
       .map(x=>String(x||"").toLowerCase()).some(s=>s.includes(q)));
   }
-  if(!list.length){ body.innerHTML = `<tr><td colspan="10" class="none">${esc(t("noRequests"))}</td></tr>`; syncReqSelectAll(); updateSelCount(); return; }
+  if(!list.length){ body.innerHTML = `<tr><td colspan="10" class="none">${esc(t("noRequests"))}</td></tr>`; return; }
   body.innerHTML = list.map(r=>{
     const dateStr = fmtDateTime(r.createdAt);
     const typeLabel = r.type === "ADD" ? (lang==="th"?"เพิ่ม":"ADD") : (lang==="th"?"ลบ":"DELETE");
@@ -876,7 +933,7 @@ function renderRequests(){
       : (lang==="th"?"ปฏิเสธแล้ว":"Rejected");
     const done = r.status==="Approved" || r.status==="Rejected";
     return `<tr data-rid="${esc(r.id)}" data-status="${esc(r.status||"")}" class="${done?"done":""}">
-      <td class="chk"><input type="checkbox" class="req-chk" data-id="${esc(r.id)}"${selectedReqs.has(r.id)?" checked":""}></td>
+      <td class="chk"><input type="checkbox" class="req-chk" data-id="${esc(r.id)}"></td>
       <td><b>${esc(typeLabel)}</b></td>
       <td title="${esc(r.abbr)}">${esc(r.abbr)}</td>
       <td title="${esc(r.full)}">${esc(r.full)}</td>
@@ -888,13 +945,6 @@ function renderRequests(){
       <td><span class="status ${esc((r.status||"").toLowerCase())}">${esc(statusLabel)}</span></td>
     </tr>`;
   }).join("");
-  syncReqSelectAll();
-  updateSelCount();
-}
-function syncReqSelectAll(){
-  const all = document.querySelectorAll(".req-chk");
-  const el = $("reqSelectAll");
-  if(el) el.checked = all.length>0 && [...all].every(c=>c.checked);
 }
 function renderReqStatus(){
   const list = $("reqStatusList");
@@ -965,7 +1015,7 @@ async function processRequests(action){
       if(action==="approve"){
         if(r.type==="ADD"){
           // Check duplicate
-          if(terms.some(t=>norm(t.abbr)===norm(r.abbr))){ toast(t("dup",r.abbr),1); continue; }
+          if(terms.some(x=>norm(x.abbr)===norm(r.abbr)) && !confirm(t("dupConfirm",r.abbr))){ toast(t("dup",r.abbr),1); continue; }
           const newId = fmtId(nextIdNum());
           const term = {id:newId, abbr:r.abbr, full:r.full, thai:r.thai, desc:r.desc, cat:r.cat, ex:r.ex, updatedAt:new Date().toISOString(), updatedBy:r.submittedBy||"user"};
           const {error} = await sb.from("terms").insert(termToRow(term));
@@ -1072,7 +1122,7 @@ function renderTrash(){ $("trashList").innerHTML = trash.length ? trash.map(x=>`
 async function restoreTerm(id){
   const i=trash.findIndex(x=>x.id===id); if(i<0) return;
   const x=trash[i];
-  if(terms.some(r=>norm(r.abbr)===norm(x.abbr))) return toast(t("dup",x.abbr),1);
+  if(terms.some(r=>norm(r.abbr)===norm(x.abbr)) && !confirm(t("dupConfirm",x.abbr))) return toast(t("dup",x.abbr),1);
   try{
     const {error:e1}=await sb.from("trash").delete().eq("id",id); if(e1) throw e1;
     const {deletedAt,...rest}=x; const row=termToRow({...rest,...stampNow()});
@@ -1158,86 +1208,132 @@ const ID_RE=/^T\d{3,}$/;
 const FIELDS=["abbr","full","thai","desc","cat","ex"];
 const FL={abbr:"lAbbr",full:"lFull",thai:"lThai",desc:"lDesc",cat:"lCat",ex:"lEx"};
 const cl=v=>String(v==null?"":v).replace(/\u00a0/g," ").replace(/\r\n?/g,"\n").trim();
-const matchCat=s=>{const v=s.replace(/\s+/g," ");return v?CATS.find(c=>norm(c)===norm(v))||null:null};
-function analyzeImport(recs,cur,trashArr){
-  const byId=new Map(cur.map(x=>[x.id,x])),byAbbr=new Map(cur.map(x=>[norm(x.abbr),x]));
+const matchCat=s=>{const v=fixCat(s).replace(/\s+/g," ");return v?CATS.find(c=>norm(c)===norm(v))||null:null};
+function analyzeImport(recs,cur,trashArr,force){
+  const byId=new Map(cur.map(x=>[x.id,x])),byAbbr=new Map();
+  cur.forEach(x=>{const k=norm(x.abbr);if(!byAbbr.has(k))byAbbr.set(k,[]);byAbbr.get(k).push(x)});
   const used=new Set([...cur,...trashArr].map(x=>x.id));
   let n=Math.max(maxIdNum(cur),maxIdNum(trashArr),50);
   const seenA=new Map(),seenI=new Map(),hit=new Map();
-  const out={add:[],upd:[],same:[],err:[]};
+  const out={add:[],upd:[],same:[],err:[],dupAdded:0};
   recs.forEach(r=>{
     const f={};FIELDS.forEach(k=>f[k]=cl(r[k]));
-    const fid=cl(r.id).toUpperCase(),row=r._row;
+    let fid=cl(r.id).toUpperCase();const row=r._row;
     if(!fid&&FIELDS.every(k=>!f[k]))return;
     const miss=[["abbr","lAbbr"],["full","lFull"],["thai","lThai"],["cat","lCat"]].filter(([k])=>!f[k]).map(([,l])=>t(l));
     if(miss.length)return out.err.push({row,abbr:f.abbr||fid||"—",msg:t("eMissing",miss.join(", "))});
-    const k=norm(f.abbr);
-    if(seenA.has(k))return out.err.push({row,abbr:f.abbr,msg:t("eDupFile",seenA.get(k))});
-    if(fid&&seenI.has(fid))return out.err.push({row,abbr:f.abbr,msg:t("eDupFile",seenI.get(fid))});
     const c=matchCat(f.cat);
     if(!c)return out.err.push({row,abbr:f.abbr,msg:t("eBadCat",f.cat)});
     f.cat=c;
-    const byI=fid?byId.get(fid):null,byA=byAbbr.get(k),old=byI||byA;
-    if(byI&&byA&&byI!==byA)return out.err.push({row,abbr:f.abbr,msg:t("eConflict",byA.id)});
-    if(old&&hit.has(old.id))return out.err.push({row,abbr:f.abbr,msg:t("eDupFile",hit.get(old.id))});
-    seenA.set(k,row);if(fid)seenI.set(fid,row);
-    if(old){
-      hit.set(old.id,row);
+    const k=norm(f.abbr);
+    const byI=fid?byId.get(fid):null;
+    const all=byAbbr.get(k)||[],cands=all.filter(x=>!hit.has(x.id));
+    // several terms may share one abbreviation: pair each file row with its own unused DB term
+    const byA=byI?null:(cands.find(x=>norm(x.full)===norm(f.full))||cands[0]||null);
+    if(byI&&!all.includes(byI)&&cands.length&&!force)return out.err.push({row,abbr:f.abbr,msg:t("eConflict",cands[0].id)});
+    const old=byI||byA;
+    let dupOf=null;
+    if(old&&hit.has(old.id))dupOf=hit.get(old.id);
+    else if(!old&&seenA.has(k))dupOf=seenA.get(k);
+    else if(!old&&fid&&seenI.has(fid))dupOf=seenI.get(fid);
+    if(dupOf!=null&&!force)return out.err.push({row,abbr:f.abbr,msg:t("eDupFile",dupOf),dup:true});
+    if(dupOf!=null){fid=""}
+    if(old&&dupOf==null){
+      hit.set(old.id,row);if(!seenA.has(k))seenA.set(k,row);if(fid)seenI.set(fid,row);
       const changes=FIELDS.filter(q=>(old[q]||"")!==f[q]).map(q=>({k:q,from:old[q]||"",to:f[q]}));
       if(changes.length)out.upd.push({row,old,rec:f,changes});else out.same.push({row,old});
     }else{
       let id=fid&&ID_RE.test(fid)&&!used.has(fid)?fid:null;
       if(!id){do{n++}while(used.has(fmtId(n)));id=fmtId(n)}
-      used.add(id);out.add.push({row,id,rec:f});
+      used.add(id);if(!seenA.has(k))seenA.set(k,row);if(fid)seenI.set(fid,row);
+      out.add.push({row,id,rec:f,dupOf});if(dupOf!=null)out.dupAdded++;
     }
   });
+  // terms in the database that are missing from the file -> will be deleted
+  // (a term whose file row was skipped because of an error is never deleted)
+  const errAbbr=new Set(out.err.map(e=>norm(e.abbr)));
+  out.del=cur.filter(x=>!hit.has(x.id)&&!errAbbr.has(norm(x.abbr)));
   return out;
 }
 let pend=null,importing=false;
 const clip=(v,n)=>{v=String(v||"—");return v.length>n?v.slice(0,n)+"…":v};
 function renderPreview(){
   if(!pend)return;
-  const a=analyzeImport(pend.recs,terms,trash),changes=a.add.length+a.upd.length,CAP=60;
+  const force=!!pend.force;
+  const a=analyzeImport(pend.recs,terms,trash,force),CAP=60;
+  const nDel=a.del.length, changes=a.add.length+a.upd.length+nDel;
+  $("impDelWrap").hidden=true;$("impList").hidden=false;
   const more=n=>n>CAP?'<div class="more">'+esc(t("more",n-CAP))+"</div>":"";
-  $("impSum").hidden=true;$("impGo").hidden=true;$("impCancel").textContent=t("close");
-  if(a.err.length){
+  $("impSum").hidden=true;$("impGo").hidden=true;$("impForce").hidden=true;$("impCancel").textContent=t("close");
+  const badRow=e=>'<div class="r bad"><b>'+esc(e.abbr)+"</b><small>"+esc(t("rowN",e.row))+" · "+esc(e.msg)+"</small></div>";
+  if(a.err.length&&!force){
     $("impTitle").textContent=t("impBlock");$("impFile").textContent=t("impBlockNote",a.err.length);
-    $("impList").innerHTML=a.err.slice(0,CAP).map(e=>'<div class="r bad"><b>'+esc(e.abbr)+"</b><small>"+esc(t("rowN",e.row))+" · "+esc(e.msg)+"</small></div>").join("")+more(a.err.length);
+    $("impList").innerHTML=a.err.slice(0,CAP).map(badRow).join("")+more(a.err.length);
+    // "ignore warnings" option: duplicates are added anyway, other invalid rows are skipped
+    const f=analyzeImport(pend.recs,terms,trash,true),n=f.add.length+f.upd.length;
+    if(isAdmin&&n&&a.err.some(e=>e.dup)){
+      $("impForce").hidden=false;$("impForce").textContent=t("impForce",n);$("impFile").textContent=t("impBlockNote",a.err.length)+" · "+t("impForceNote");
+    }
     return;
   }
-  $("impTitle").textContent=t("impTitle");$("impFile").textContent=pend.name;
-  if(!changes){$("impList").innerHTML='<div class="none">'+esc(t("impSame"))+"</div>";return}
+  $("impTitle").textContent=t("impTitle");$("impFile").textContent=pend.name+(force?" · "+t("impForceNote"):"");
+  if(!changes&&!a.err.length&&!a.del.length){$("impList").innerHTML='<div class="none">'+esc(t("impSame"))+"</div>";return}
   $("impSum").hidden=false;
-  $("impSum").innerHTML="<div><b>"+a.add.length+"</b><span>"+t("sNew")+"</span></div><div><b>"+a.upd.length+"</b><span>"+t("sUpd")+"</span></div>";
-  const items=[...a.upd.map(u=>'<div class="r"><b>'+esc(u.old.abbr)+"</b>"+u.changes.map(c=>"<small>"+esc(t(FL[c.k]))+": "+esc(clip(c.from,40))+" → "+esc(clip(c.to,40))+"</small>").join("")+"</div>"),
-    ...a.add.map(x=>'<div class="r"><b>'+esc(x.rec.abbr)+"</b>"+esc(x.rec.full)+"</div>")];
-  $("impList").innerHTML=items.slice(0,CAP).join("")+more(items.length);
-  $("impGo").hidden=false;$("impGo").disabled=false;$("impGo").textContent=t("impGo",changes);$("impCancel").textContent=t("cancel");
+  const nNew=a.add.length-a.dupAdded;
+  $("impSum").innerHTML=[[nNew,"sNew"],[a.upd.length,"sUpd"],[a.dupAdded,"sDup"],[nDel,"sDel"],[a.err.length,"sSkip"]]
+    .filter(([n])=>n>0).map(([n,k])=>"<div><b>"+n+"</b><span>"+t(k)+"</span></div>").join("");
+  const items=[...a.err.map(badRow),
+    ...a.upd.map(u=>'<div class="r"><b>'+esc(u.old.abbr)+"</b>"+u.changes.map(c=>"<small>"+esc(t(FL[c.k]))+": "+esc(clip(c.from,40))+" → "+esc(clip(c.to,40))+"</small>").join("")+"</div>"),
+    ...a.add.map(x=>'<div class="r"><b>'+esc(x.rec.abbr)+"</b>"+esc(x.rec.full)+(x.dupOf!=null?"<small>"+esc(t("rowN",x.row))+" · "+esc(t("dupTag",x.dupOf))+"</small>":"")+"</div>")];
+  if(items.length)$("impList").innerHTML=items.slice(0,CAP).join("")+more(items.length);else $("impList").hidden=true;
+  if(nDel){
+    $("impDelWrap").hidden=false;
+    $("impDelHead").textContent=t("impDelHead",nDel);
+    const big=nDel>Math.max(10,terms.length*0.3);$("impDelWarn").hidden=!big;$("impDelWarn").textContent=big?t("impDelWarn"):"";
+    $("impDelList").innerHTML=a.del.slice(0,CAP).map(x=>'<div class="r del"><div><b>'+esc(x.abbr)+"</b><span>"+esc(x.full)+"</span></div><i>"+esc(x.cat)+"</i></div>").join("")+more(nDel);
+  }
+  if(changes){$("impGo").hidden=false;$("impGo").disabled=false;$("impGo").textContent=t("impAct",a.add.length+a.upd.length,nDel);$("impGo").style.cssText=(!(a.add.length+a.upd.length)&&nDel)?"background:var(--red);border-color:var(--red);color:#fff":"";$("impCancel").textContent=t("cancel")}
 }
 function openPreview(recs,name){pend={recs,name};renderPreview();open("ovImport")}
-async function undoImport(prev,addedIds){
+async function undoImport(prev,addedIds,removed){
+  removed=removed||[];
   try{
+    if(removed.length){
+      const {error:e1}=await sb.from("terms").upsert(removed.map(termToRow),{onConflict:"id"});if(e1)throw e1;
+      const {error:e2}=await sb.from("trash").delete().in("id",removed.map(x=>x.id));if(e2)throw e2;
+      await refetchTrash();
+    }
     if(prev.length){const{error}=await sb.from("terms").upsert(prev.map(termToRow),{onConflict:"id"});if(error)throw error}
     if(addedIds.length){const{error}=await sb.from("terms").delete().in("id",addedIds);if(error)throw error}
     prev.forEach(p=>{const i=terms.findIndex(x=>x.id===p.id);if(i>=0)terms[i]=p});
-    terms=terms.filter(x=>!addedIds.includes(x.id));render();toast(t("undone"));
+    terms=terms.filter(x=>!addedIds.includes(x.id));await refetchTerms();render();toast(t("undone"));
   }catch(e){console.error(e);toast(t("saveFail",(e&&e.message)||e),1,null,null,7000)}
 }
 async function confirmImport(){
   if(!pend||importing||!isAdmin)return;
-  const a=analyzeImport(pend.recs,terms,trash);
-  if(a.err.length||!(a.add.length+a.upd.length))return;
+  const force=!!pend.force;
+  const a=analyzeImport(pend.recs,terms,trash,force);
+  const dels=a.del;
+  if((a.err.length&&!force)||!(a.add.length+a.upd.length+dels.length))return;
+  if(dels.length){const s=dels.slice(0,10).map(x=>"• "+x.abbr+" — "+x.full).join("\n")+(dels.length>10?"\n… +"+(dels.length-10):"");if(!confirm(t("impDelConfirm",dels.length,s)))return}
   importing=true;$("impGo").disabled=true;$("impGo").textContent=t("importing");
-  const st=stampNow(),prev=a.upd.map(u=>({...u.old})),addedIds=a.add.map(x=>x.id);
+  const st=stampNow(),prev=a.upd.map(u=>({...u.old})),addedIds=a.add.map(x=>x.id),removed=dels.map(x=>({...x}));
   const rows=[...a.upd.map(u=>termToRow({...u.old,...u.rec,...st})),...a.add.map(x=>termToRow({id:x.id,...x.rec,...st}))];
   try{
     const{data,error}=await sb.from("terms").upsert(rows,{onConflict:"id"}).select("id");
     if(error)throw error;
     if(!data||data.length<rows.length)throw new Error(t("noPerm"));
+    if(dels.length){ // move to Trash first, then remove from terms
+      const delAt=Date.now();
+      const {error:e1}=await sb.from("trash").upsert(dels.map(x=>trashToRow({...x,deletedAt:delAt})));if(e1)throw e1;
+      const {error:e2}=await sb.from("terms").delete().in("id",dels.map(x=>x.id));if(e2)throw e2;
+      await refetchTrash();
+    }
     a.upd.forEach(u=>Object.assign(u.old,u.rec,st));
     a.add.forEach(x=>terms.push({id:x.id,...x.rec,...st}));
+    await refetchTerms(); // term count always follows the database
     pend=null;shut("ovImport");shut("ovBackup");render();
-    toast(t("imported",a.add.length,a.upd.length),0,t("undoImport"),()=>undoImport(prev,addedIds),9000);
+    toast(t("imported",a.add.length,a.upd.length,dels.length),0,t("undoImport"),()=>undoImport(prev,addedIds,removed),9000);
   }catch(e){
     console.error(e);toast(t("saveFail",(e&&e.message)||e),1,null,null,8000);
   }finally{importing=false;if(pend)renderPreview()}
@@ -1277,7 +1373,7 @@ $("bReqStatus").onclick=()=>{renderReqStatus();open("ovReqStatus")};
 $("reqStatusClose").onclick=()=>shut("ovReqStatus");
 $("bTrash").onclick=()=>{if(!isAdmin)return;renderTrash();open("ovTrash")};
 $("bBackup").onclick=()=>{if(!isAdmin){toast(t("needAdmin"),1);open("ovLogin");return} open("ovBackup")};
-$("bRequests").onclick=()=>{if(!isAdmin)return;selectedReqs.clear();renderRequests();open("ovRequests")};
+$("bRequests").onclick=()=>{if(!isAdmin)return;renderRequests();open("ovRequests")};
 $("bLang").onclick=()=>setLang(lang==="en"?"th":"en");
 $("bTheme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("bAdmin").onclick=()=>{ 
@@ -1304,6 +1400,7 @@ $("trashList").onclick=e=>{const r=e.target.closest("[data-r]"),p=e.target.close
 
 $("exXlsx").onclick=exportXLSX;
 $("impCancel").onclick=()=>{pend=null;shut("ovImport")}; $("impGo").onclick=confirmImport;
+$("impForce").onclick=()=>{if(!pend||!isAdmin)return;pend.force=true;renderPreview()};
 $("drop").onclick=()=>$("file").click();
 ["dragenter","dragover"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("over")}));
 ["dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("over")}));
@@ -1350,7 +1447,7 @@ $("reqSelectAll").onchange = e => {
 };
 $("reqBody").onclick = e => {
   const chk = e.target.closest(".req-chk");
-  if(chk){ if(chk.checked) selectedReqs.add(chk.dataset.id); else selectedReqs.delete(chk.dataset.id); syncReqSelectAll(); updateSelCount(); return; }
+  if(chk){ if(chk.checked) selectedReqs.add(chk.dataset.id); else selectedReqs.delete(chk.dataset.id); updateSelCount(); return; }
 };
 $("reqBody").ondblclick = e => {
   const tr = e.target.closest("tr[data-rid]");
