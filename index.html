@@ -101,20 +101,24 @@ label{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin:16p
 .req-table tr[data-rid]{cursor:pointer}
 .req-table .chk{width:32px}
 .modal.xl{max-width:1100px}
-.rp-sub{margin:0 0 14px;font-size:13.5px;color:var(--mut);line-height:1.6}
 .rp-types{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .rp-cnt{font-size:12px;color:var(--mut);text-align:right;margin-top:4px}
-.rp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
-.rp-box{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:50vh;margin-top:10px}
-.rp-card{padding:14px 16px;border-top:1px solid var(--line)}.rp-card:first-child{border-top:0}
-.rp-card.done{opacity:.6}
-.rp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rp-type{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--hover)}
-.rp-date{margin-left:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
-.rp-msg{margin:8px 0 6px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.rp-meta{font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
-.rp-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.status.new{background:var(--accBg);color:var(--acc)}
+.rp-box{border:1px solid var(--line);border-radius:12px;overflow:auto;height:min(46vh,420px);margin-top:12px}
+.modal label.rp-card{margin:0;font-size:inherit;font-weight:400;color:var(--tx)}
+.rp-card{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+.rp-card:first-child{border-top:0}.rp-card:hover,.rp-card.sel{background:var(--hover)}
+.rp-body{min-width:0;flex:1}
+.rp-msg{font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.rp-meta{margin-top:4px;font-size:12.5px;color:var(--mut)}
+.rp-box input[type=checkbox],.rp-foot input[type=checkbox]{width:18px;height:18px;min-width:18px;padding:0;margin:2px 0 0;border-radius:4px;accent-color:var(--ink);cursor:pointer;box-shadow:none}
+.rp-foot{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:16px}
+.rp-foot label.all{margin:0;color:var(--tx);font-weight:400;display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+#infoReports .bd{top:-7px;right:-7px}
+.rp-selN{font-size:13px;color:var(--mut);text-align:right;margin-right:-8px}
+.rp-ic{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;background:none;color:var(--mut);border-radius:8px;cursor:pointer}
+.rp-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rp-ic:hover:not(:disabled){color:var(--red)}.rp-ic:disabled{opacity:.35;cursor:default}
+.rp-foot .sp{flex:1}
 #ovImport .modal{display:flex;flex-direction:column;overflow:hidden}
 #ovImport .body{flex:1;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}
 #ovImport .body .pv{max-height:none;overflow:visible}
@@ -181,7 +185,6 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
   <button class="rb" id="bHist" data-ti="tipHist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
   <button class="rb" id="bReqStatus" data-ti="tipReqStatus"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 3h6v4H9z"/><path d="M9 12h6M9 16h4"/></svg><span class="bd" id="statusBd" hidden></span></button>
   <button class="rb" id="bRequests" data-ti="tipReq" hidden><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span class="bd" id="reqBd" hidden></span></button>
-  <button class="rb" id="bReports" data-ti="tipReports" hidden><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg><span class="bd" id="rpBd" hidden></span></button>
   <span class="sep"></span>
   <button class="rb" id="bBackup" data-ti="tipBackup" hidden><svg viewBox="0 0 24 24"><path d="M7 4v13M3.5 13.5 7 17l3.5-3.5M17 20V7M13.5 10.5 17 7l3.5 3.5"/></svg></button>
   <span class="sp"></span>
@@ -196,6 +199,7 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
   </button>
   <button class="rb" id="bInfo" data-ti="tipInfo">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+    <span class="bd" id="rpBd" hidden></span>
   </button>
 </nav>
 
@@ -359,13 +363,13 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
 <!-- App Info -->
 <div class="ov" id="ovInfo"><div class="modal" style="max-width:360px">
   <h2 style="font-size:22px;margin-bottom:4px">MCP Dictionary</h2>
-  <div style="font-size:18px;font-weight:600;margin:12px 0 4px" id="infoVer">Version: v2.6.0</div>
+  <div style="font-size:18px;font-weight:600;margin:12px 0 4px" id="infoVer">Version: v2.8.0</div>
   <div style="color:var(--mut);font-size:14px;margin-bottom:16px" id="infoUpdated">Last Updated: 14-Dec-26</div>
   <div style="font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px">
     <span data-i="developedBy">Developed by</span> <span id="devName">Tongchai Iamchom</span><br>
     <span style="font-size:12px">ENG/DC2</span>
   </div>
-  <div class="row sb"><button class="btn" id="infoReport" data-i="rpBtn">Report a problem</button><button class="btn" id="infoReports" hidden><span data-i="rpMgrTitle"></span><span id="infoRpN"></span></button><button class="btn pri" id="infoClose" data-i="close" style="margin-left:auto">Close</button></div>
+  <div class="row sb"><button class="btn" id="infoReport" data-i="rpBtn">Report a problem</button><button class="btn" id="infoReports" style="position:relative" hidden><span data-i="rpMgrTitle"></span><span class="bd" id="infoRpN" hidden></span></button><button class="btn pri" id="infoClose" data-i="close" style="margin-left:auto">Close</button></div>
 </div></div>
 
 <!-- Report a problem (User) -->
@@ -387,11 +391,15 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
 <!-- User reports (Admin) -->
 <div class="ov" id="ovReports"><div class="modal wide">
   <h2 data-i="rpMgrTitle"></h2>
-  <p class="rp-sub" style="margin-bottom:0" data-i="rpMgrDesc"></p>
-  <div class="rp-tabs" id="rpTabs"></div>
-  <div class="req-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="rpSearch" data-ph="rpSearchPh"></div>
+  <div class="req-search" style="margin-top:12px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="rpSearch" data-ph="rpSearchPh"></div>
   <div class="rp-box" id="rpList"></div>
-  <div class="row sb"><button class="btn" id="rpDelAll" data-i="rpDelAll" style="color:var(--red)" hidden></button><button class="btn pri" id="rpMgrClose" data-i="close" style="margin-left:auto"></button></div>
+  <div class="rp-foot">
+    <label class="all"><input type="checkbox" id="rpAll"><span data-i="rpSelAll"></span></label>
+    <span class="sp"></span>
+    <span class="rp-selN" id="rpSel"></span>
+    <button type="button" class="rp-ic" id="rpDelSel" data-title="rpDelSel" aria-label="Delete selected" disabled><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12"/><path d="M9 7V4h6v3"/></svg></button>
+    <button class="btn pri" id="rpMgrClose" data-i="close"></button>
+  </div>
 </div></div>
 
 <div id="toast" role="status"></div>
@@ -417,9 +425,18 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
  * (add / edit / delete terms, approve / reject requests, import / export data).
  * Version tracks the PROGRAM. Data is independent.
  * ====================================================================================== */
-const APP_VERSION = "v2.6.0";
+const APP_VERSION = "v2.8.0";
 const APP_UPDATED = "14-Dec-26";
 const CHANGELOG = [
+  {version:"v2.8.0", date:"14-Dec-26", changes:["Admin shield icon shows the number of unread user reports (added to pending requests) on devices that have logged in as admin before; after login the number moves to the Info icon / button and clears once the list is closed"]},
+  {version:"v2.7.2", date:"14-Dec-26", changes:["Reports list: “N selected” label moved next to the trash icon"]},
+  {version:"v2.7.1", date:"14-Dec-26", changes:[
+    "Info dialog: unread-report number on the User Reports button; numbers clear after the list is closed",
+    "Reports list: removed “Delete all” (use Select all + trash, asks twice when everything is selected); trash icon moved to the right; fixed row spacing"]},
+  {version:"v2.7.0", date:"14-Dec-26", changes:[
+    "Reports: new minimal admin list (search + select + delete selected / delete all, double confirmation for delete all); statuses removed",
+    "Admin: unread-report count badge moved to the Info icon; reports icon removed from the side rail",
+    "Report form: cooldown shortened to 10 seconds and shows the remaining time; any language can be typed"]},
   {version:"v2.6.0", date:"14-Dec-26", changes:[
     "Admin: Info dialog now has a button to open the user reports list (with new-report count); Close button moved to the right",
     "Admin: “Delete all” reports (with confirmation); single delete already asks for confirmation"]},
@@ -484,21 +501,19 @@ const fmtId = n => "T" + String(n).padStart(4,"0");
 const maxIdNum = arr => Math.max(0, ...arr.map(x => {const m=/^T(\d+)$/.exec(x.id||""); return m?+m[1]:0}));
 const nextIdNum = () => Math.max(maxIdNum(terms), maxIdNum(trash), 50) + 1;
 
-let reports = [], rpType = "", rpFilter = "all", rpErr = false, terms = [], trash = [], requests = [], hist = [], ready = false, browse = false, cat = "All", termSort = "az", editId = null, isAdmin = false, viewId = null, editReqId = null;
+let reports = [], rpGuestN = 0, rpType = "", rpErr = false, terms = [], trash = [], requests = [], hist = [], ready = false, browse = false, cat = "All", termSort = "az", editId = null, isAdmin = false, viewId = null, editReqId = null;
 let selectedReqs = new Set();
 
 /* ---------- i18n (abbreviated but complete) ---------- */
 const L = {
 en:{
-  searchPh:"Ask MCP Dictionary", count:n=>n+" terms in total", all:"All", clear:"Clear",
-  tipReports:"User reports", rpBtn:"Report a problem", rpTitle:"Report a problem",
+  searchPh:"Ask MCP Dictionary", count:n=>n+" terms in total", all:"All", clear:"Clear", rpBtn:"Report a problem", rpTitle:"Report a problem",
   rpType:"Type", rpT_data:"Wrong / missing data", rpT_bug:"App problem", rpT_idea:"Suggestion", rpT_other:"Other",
-  rpMsg:"Details", rpSend:"Send report", rpSent:"Report sent. Thank you!", rpWait:"Please wait a moment before sending another report",
+  rpMsg:"Details", rpSend:"Send report", rpSent:"Report sent. Thank you!",
   rpEType:"Choose a type", rpEMsg:"Please describe the issue (at least 5 characters)",
-  rpMgrTitle:"User Reports", rpMgrDesc:"Problems and suggestions sent by users. Newest first.", rpSearchPh:"Search reports…",
-  rpAll:"All", rpNew:"New", rpProg:"In progress", rpDone:"Resolved", rpActProg:"Mark in progress", rpActDone:"Mark resolved", rpActReopen:"Reopen", rpActDel:"Delete",
-  rpDelAll:"Delete all", rpDelAllConfirm:n=>"Delete ALL "+n+" report"+(n>1?"s":"")+" permanently? This cannot be undone.",
-  rpDelConfirm:"Delete this report permanently?", rpEmpty:"No reports", rpSetup:"Can’t load reports. Create the user_reports table in Supabase first (see create_user_reports.sql).", rpRelated:"Term", rpFrom:"From",
+  rpMgrTitle:"User Reports", rpSearchPh:"Search reports…", rpDelAllConfirm:n=>"Delete ALL "+n+" report"+(n>1?"s":"")+" permanently? This cannot be undone.", rpEmpty:"No reports", rpSetup:"Can’t load reports. Create the user_reports table in Supabase first (see create_user_reports.sql).",
+  rpWait:s=>"Please wait "+s+" seconds before sending another report", rpSelAll:"Select all", rpSelN:n=>n+" selected", rpDelSel:"Delete selected",
+  rpDelSelConfirm:n=>"Delete "+n+" selected report"+(n>1?"s":"")+" permanently?", rpDelAllConfirm:n=>"Delete ALL "+n+" report"+(n>1?"s":"")+" permanently?", rpDelAllConfirm2:n=>"Are you absolutely sure? All "+n+" report"+(n>1?"s":"")+" will be deleted and this cannot be undone.",
   tipAdd:"Add / Request new term", tipBrowse:"Browse all terms", tipHist:"Search history", tipReqStatus:"Request status", tipTrash:"Trash", tipBackup:"Export / Import", tipLang:"Language", tipDark:"Switch to dark mode", tipLight:"Switch to light mode", tipTheme:"Switch light / dark mode", tipReq:"Request management", tipAdmin:"Admin login", tipLogout:"Logout (switch to User Mode)", tipInfo:"Application info",
   reqStatusTitle:"Request Status", reqStatusEmpty:"No requests yet", lRequester:"Requester name", colRequester:"Requester",
   loginTitle:"Admin Login", loginDesc:"Enter the admin password to switch to Admin Mode.", loginPassLabel:"Password", loginPassPh:"Password", loginBtn:"Login",
@@ -534,15 +549,13 @@ en:{
   reqEditSaved:"Request updated", delReqSubmitted:"Deletion request submitted", delReqPending:"Delete already requested", delReqPendingTip:"Delete request pending"
 },
 th:{
-  searchPh:"ถาม MCP Dictionary", count:n=>"ทั้งหมด "+n+" คำศัพท์", all:"ทั้งหมด", clear:"ล้าง",
-  tipReports:"รายการแจ้งจากผู้ใช้", rpBtn:"แจ้งปัญหา", rpTitle:"แจ้งปัญหา",
+  searchPh:"ถาม MCP Dictionary", count:n=>"ทั้งหมด "+n+" คำศัพท์", all:"ทั้งหมด", clear:"ล้าง", rpBtn:"แจ้งปัญหา", rpTitle:"แจ้งปัญหา",
   rpType:"ประเภท", rpT_data:"ข้อมูลผิด / ไม่ครบ", rpT_bug:"ปัญหาการใช้งาน", rpT_idea:"ข้อเสนอแนะ", rpT_other:"อื่นๆ",
-  rpMsg:"รายละเอียด", rpSend:"ส่งรายงาน", rpSent:"ส่งรายงานเรียบร้อยแล้ว ขอบคุณครับ", rpWait:"กรุณารอสักครู่ก่อนส่งรายงานถัดไป",
+  rpMsg:"รายละเอียด", rpSend:"ส่งรายงาน", rpSent:"ส่งรายงานเรียบร้อยแล้ว ขอบคุณครับ",
   rpEType:"เลือกประเภท", rpEMsg:"กรุณาอธิบายปัญหา (อย่างน้อย 5 ตัวอักษร)",
-  rpMgrTitle:"รายงานจากผู้ใช้", rpMgrDesc:"ปัญหาและข้อเสนอแนะที่ผู้ใช้ส่งมา เรียงจากใหม่สุดก่อน", rpSearchPh:"ค้นหารายงาน…",
-  rpAll:"ทั้งหมด", rpNew:"ใหม่", rpProg:"กำลังตรวจสอบ", rpDone:"แก้ไขแล้ว", rpActProg:"กำลังตรวจสอบ", rpActDone:"แก้ไขแล้ว", rpActReopen:"เปิดใหม่", rpActDel:"ลบ",
-  rpDelAll:"ลบทั้งหมด", rpDelAllConfirm:n=>"ลบรายงานทั้งหมด "+n+" รายการถาวรหรือไม่? ย้อนกลับไม่ได้",
-  rpDelConfirm:"ลบรายงานนี้ถาวรหรือไม่?", rpEmpty:"ไม่มีรายงาน", rpSetup:"โหลดรายงานไม่ได้ ให้สร้างตาราง user_reports ใน Supabase ก่อน (ดูไฟล์ create_user_reports.sql)", rpRelated:"คำศัพท์", rpFrom:"จาก",
+  rpMgrTitle:"รายงานจากผู้ใช้", rpSearchPh:"ค้นหารายงาน…", rpDelAllConfirm:n=>"ลบรายงานทั้งหมด "+n+" รายการถาวรหรือไม่? ย้อนกลับไม่ได้", rpEmpty:"ไม่มีรายงาน", rpSetup:"โหลดรายงานไม่ได้ ให้สร้างตาราง user_reports ใน Supabase ก่อน (ดูไฟล์ create_user_reports.sql)",
+  rpWait:s=>"กรุณารอ "+s+" วินาทีก่อนส่งรายงานถัดไป", rpSelAll:"เลือกทั้งหมด", rpSelN:n=>"เลือก "+n+" รายการ", rpDelSel:"ลบที่เลือก",
+  rpDelSelConfirm:n=>"ลบ "+n+" รายการที่เลือกถาวรหรือไม่?", rpDelAllConfirm:n=>"ลบรายงานทั้งหมด "+n+" รายการถาวรหรือไม่?", rpDelAllConfirm2:n=>"ยืนยันอีกครั้ง: รายงานทั้งหมด "+n+" รายการจะถูกลบและกู้คืนไม่ได้ ต้องการดำเนินการต่อหรือไม่?",
   tipAdd:"เพิ่ม / ขอเพิ่มคำศัพท์", tipBrowse:"เรียกดูทั้งหมด", tipHist:"ประวัติการค้นหา", tipReqStatus:"สถานะคำขอ", tipTrash:"ถังขยะ", tipBackup:"ส่งออก / นำเข้า", tipLang:"ภาษา", tipDark:"สลับโหมดกลางคืน", tipLight:"สลับโหมดสว่าง", tipTheme:"สลับโหมดสว่าง / โหมดกลางคืน", tipReq:"จัดการคำขอ", tipAdmin:"เข้าสู่ระบบแอดมิน", tipLogout:"ออกจากระบบ (กลับเป็นผู้ใช้)", tipInfo:"ข้อมูลแอปพลิเคชัน",
   reqStatusTitle:"สถานะคำขอ", reqStatusEmpty:"ยังไม่มีคำขอ", lRequester:"ชื่อผู้ขอ", colRequester:"ผู้ขอ",
   loginTitle:"เข้าสู่ระบบแอดมิน", loginDesc:"กรอกรหัสผ่านเพื่อสลับไปโหมดแอดมิน", loginPassLabel:"รหัสผ่าน", loginPassPh:"รหัสผ่าน", loginBtn:"เข้าสู่ระบบ",
@@ -586,6 +599,7 @@ function setLang(l){
   document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(L[lang][k])el.textContent=t(k)});
   document.querySelectorAll("[data-ph]").forEach(el=>{const k=el.dataset.ph;if(L[lang][k])el.placeholder=t(k)});
   document.querySelectorAll("[data-ti]").forEach(el=>{const k=el.dataset.ti;if(L[lang][k])el.dataset.tip=t(k)});
+  document.querySelectorAll("[data-title]").forEach(el=>{const k=el.dataset.title;if(L[lang][k]){el.title=t(k);el.setAttribute("aria-label",t(k))}});
   $("bLang").querySelectorAll("span").forEach(s=>s.classList.toggle("on",s.dataset.l===lang));
   if($("infoVer")) $("infoVer").textContent = t("versionLabel") + ": " + APP_VERSION;
   if($("infoUpdated")) $("infoUpdated").textContent = t("lastUpdatedLabel") + ": " + APP_UPDATED;
@@ -636,12 +650,12 @@ function toast(msg, err, actLabel, actFn, ms=3200){
 /* ---------- Mode management ---------- */
 function updateModeUI(){
   if(isAdmin){
-    $("bTrash").hidden=false; $("bBackup").hidden=false; $("bRequests").hidden=false; $("bReports").hidden=false; $("infoReport").hidden=true; $("infoReports").hidden=false;
+    $("bTrash").hidden=false; $("bBackup").hidden=false; $("bRequests").hidden=false; $("infoReport").hidden=true; $("infoReports").hidden=false;
     $("bReqStatus").hidden=true; // status icon only for User mode
     $("bAdmin").dataset.tip = t("tipLogout");
     $("bAdmin").classList.add("on");
   } else {
-    $("bTrash").hidden=true; $("bBackup").hidden=true; $("bRequests").hidden=true; $("bReports").hidden=true; $("infoReport").hidden=false; $("infoReports").hidden=true; reports=[]; shut("ovReports");
+    $("bTrash").hidden=true; $("bBackup").hidden=true; $("bRequests").hidden=true; $("infoReport").hidden=false; $("infoReports").hidden=true; reports=[]; shut("ovReports");
     $("bReqStatus").hidden=false;
     $("bAdmin").dataset.tip = t("tipAdmin");
     $("bAdmin").classList.remove("on");
@@ -649,7 +663,8 @@ function updateModeUI(){
   render();
   updateReqBadge();
   updateReportBadge();
-  if(isAdmin) refetchReports();
+  if(isAdmin){ try{ localStorage.setItem(RP_DEV,"1") }catch(e){} }
+  refetchReports();
 }
 
 function loginAdmin(){
@@ -833,7 +848,8 @@ function updateReqBadge(){
   // Admin mode: badge only on Request Management icon (top)
   const b=$("reqBd"); if(b){ b.hidden = !isAdmin || !pending; b.textContent = txt; }
   // User mode: badge on Admin icon (bottom) + Request Status icon
-  const ab=$("adminBd"); if(ab){ ab.hidden = isAdmin || !pending; ab.textContent = txt; }
+  const tot = pending + ((!isAdmin && isAdminDevice()) ? rpGuestN : 0);
+  const ab=$("adminBd"); if(ab){ ab.hidden = isAdmin || !tot; ab.textContent = tot>99?"99+":String(tot); }
   const sb=$("statusBd"); if(sb){ sb.hidden = true; }
 }
 
@@ -1430,10 +1446,8 @@ function toggleBrowse(){browse=!browse;if(browse){$("q").value="";cat="All"}rend
 function addHist(q){q=q.trim();if(!q)return;hist=hist.filter(h=>h!==q);hist.unshift(q);if(hist.length>30)hist.length=30;store(HKEY,hist)}
 
 /* ---------- User reports (user: send · admin: review) ---------- */
-const RP_TYPES = ["data","bug","idea","other"], RP_STATUS = ["New","In progress","Resolved"];
-const RP_LAST = "mcpDict.rpLast", RP_COOLDOWN = 30000;
-const rpStLabel = s => t(s==="New"?"rpNew":s==="In progress"?"rpProg":"rpDone");
-const rpStClass = s => s==="New"?"new":s==="In progress"?"pending":"approved";
+const RP_TYPES = ["data","bug","idea","other"];
+const RP_LAST = "mcpDict.rpLast", RP_SEEN = "mcpDict.rpSeen", RP_COOLDOWN = 10000;
 const rowToReport = r => ({id:r.id,type:r.type,message:r.message||"",term:r.term||"",contact:r.contact||"",status:r.status||"New",appVersion:r.app_version||"",lang:r.lang||"",createdAt:r.created_at});
 const rpDate = v => { const d=new Date(v); return isNaN(d)?"":fmtDate(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
 
@@ -1452,7 +1466,7 @@ async function submitReport(){
   if(bad){ if(bad==="rpMsg")$("rpMsg").focus(); return; }
   if($("rpHp").value){ shut("ovReport"); toast(t("rpSent")); return; }      // honeypot: bots fill hidden fields
   let last=0; try{ last=+localStorage.getItem(RP_LAST)||0 }catch(e){}
-  if(Date.now()-last<RP_COOLDOWN){ toast(t("rpWait"),1); return; }          // simple anti-spam cooldown
+  if(Date.now()-last<RP_COOLDOWN){ toast(t("rpWait",Math.ceil((RP_COOLDOWN-(Date.now()-last))/1000)),1); return; }          // simple anti-spam cooldown
   const row={id:"P"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase(),
     type:o.type,message:o.message.slice(0,1000),term:o.term,contact:o.contact,status:"New",app_version:APP_VERSION,lang:lang,created_at:new Date().toISOString()};
   $("rpSend").disabled=true;
@@ -1464,74 +1478,79 @@ async function submitReport(){
   finally{ $("rpSend").disabled=false; }
 }
 
+const rpSeen = () => { try{ return +localStorage.getItem(RP_SEEN)||0 }catch(e){ return 0 } };
+const rpMs = r => +new Date(r.createdAt)||0;
+let rpSel = new Set();
+const RP_DEV = "mcpDict.adminDevice";           // set once this browser has logged in as admin
+const isAdminDevice = () => { try{ return localStorage.getItem(RP_DEV)==="1" }catch(e){ return false } };
 async function refetchReports(){
-  if(!isAdmin) return;
+  if(!isAdmin){                                  // logged out on an admin device: only count unread reports for the shield badge
+    if(!isAdminDevice()) return;
+    const {data,error}=await sb.from("user_reports").select("id,created_at");
+    if(!error&&data){ const s=rpSeen(); rpGuestN=data.filter(r=>(+new Date(r.created_at)||0)>s).length; updateReqBadge(); }
+    return;
+  }
   const {data,error}=await sb.from("user_reports").select("*").order("created_at",{ascending:false});
   rpErr=!!error;
-  if(!error&&data) reports=data.map(rowToReport);
-  updateReportBadge();
-  if($("ovReports").classList.contains("show")) renderReports();
+  if(!error&&data){ reports=data.map(rowToReport); const ids=new Set(reports.map(r=>r.id)); rpSel=new Set([...rpSel].filter(i=>ids.has(i))); }
+  if($("ovReports").classList.contains("show")) renderReports(); else updateReportBadge();
 }
-function updateReportBadge(){
-  const n=reports.filter(r=>r.status==="New").length, b=$("rpBd");
-  if(b){ b.hidden=!isAdmin||!n; b.textContent=n>99?"99+":String(n); }
-  if($("infoRpN")) $("infoRpN").textContent=isAdmin&&n?" · "+n:"";
+function markReportsSeen(){
+  if(!reports.length){ updateReportBadge(); return; }
+  try{ localStorage.setItem(RP_SEEN,String(Math.max(...reports.map(rpMs)))) }catch(e){}
+  updateReportBadge();
+}
+function updateReportBadge(){            // badge on the Info icon = reports not opened yet
+  const b=$("rpBd"); if(!b) return;
+  const s=rpSeen(), n=isAdmin?reports.filter(r=>rpMs(r)>s).length:0;
+  b.hidden=!n; b.textContent=n>99?"99+":String(n);
+  const k=$("infoRpN"); if(k){ k.hidden=!n; k.textContent=b.textContent; }
+}
+function rpVisible(){
+  const q=norm($("rpSearch").value);
+  return reports.filter(r=>!q||norm(r.message+" "+t("rpT_"+r.type)).includes(q));
 }
 function renderReports(){
   if(!isAdmin) return;
-  const q=norm($("rpSearch").value), cnt=s=>reports.filter(r=>r.status===s).length;
-  const tabs=[["all",t("rpAll"),reports.length],["New",t("rpNew"),cnt("New")],["In progress",t("rpProg"),cnt("In progress")],["Resolved",t("rpDone"),cnt("Resolved")]];
-  $("rpTabs").innerHTML=tabs.map(([k,l,n])=>'<button type="button" class="chip'+(rpFilter===k?" on":"")+'" data-f="'+esc(k)+'">'+esc(l)+" · "+n+"</button>").join("");
-  $("rpDelAll").hidden=!reports.length;
-  if(rpErr){ $("rpList").innerHTML='<div class="none">'+esc(t("rpSetup"))+"</div>"; return; }
-  let list=reports.filter(r=>(rpFilter==="all"||r.status===rpFilter)&&(!q||norm([r.message,r.term,r.contact,r.type,r.status].join(" ")).includes(q)));
-  list.sort((a,b)=>(a.status==="Resolved")-(b.status==="Resolved")); // unresolved first, newest first within group (stable)
-  $("rpList").innerHTML=list.length?list.map(r=>{
-    const meta=[r.term?t("rpRelated")+": "+r.term:"",r.contact?t("rpFrom")+": "+r.contact:"",r.appVersion,(r.lang||"").toUpperCase()].filter(Boolean).map(esc).join(" · ");
-    const acts=(r.status==="New"?'<button class="btn sm" data-a="In progress">'+esc(t("rpActProg"))+'</button>':"")
-      +(r.status!=="Resolved"?'<button class="btn sm" data-a="Resolved">'+esc(t("rpActDone"))+'</button>':'<button class="btn sm" data-a="New">'+esc(t("rpActReopen"))+'</button>')
-      +'<button class="btn sm" data-a="del" style="color:var(--red)">'+esc(t("rpActDel"))+'</button>';
-    return '<div class="rp-card'+(r.status==="Resolved"?" done":"")+'" data-id="'+esc(r.id)+'"><div class="rp-h"><span class="rp-type">'+esc(t("rpT_"+r.type))+'</span><span class="status '+rpStClass(r.status)+'">'+esc(rpStLabel(r.status))+'</span><span class="rp-date">'+esc(rpDate(r.createdAt))+'</span></div>'
-      +'<div class="rp-msg">'+esc(r.message)+'</div>'+(meta?'<div class="rp-meta">'+meta+'</div>':"")+'<div class="rp-act">'+acts+'</div></div>';
+  const list=rpVisible(), ids=new Set(list.map(r=>r.id));
+  rpSel=new Set([...rpSel].filter(i=>ids.has(i)));
+  if(rpErr){ $("rpList").innerHTML='<div class="none">'+esc(t("rpSetup"))+"</div>"; }
+  else $("rpList").innerHTML=list.length?list.map(r=>{
+    const meta=[rpDate(r.createdAt),t("rpT_"+r.type),r.appVersion].filter(Boolean).map(esc).join(" · ");
+    return '<label class="rp-card'+(rpSel.has(r.id)?" sel":"")+'" data-id="'+esc(r.id)+'"><input type="checkbox"'+(rpSel.has(r.id)?" checked":"")+'><div class="rp-body"><div class="rp-msg">'+esc(r.message)+'</div><div class="rp-meta">'+meta+"</div></div></label>";
   }).join(""):'<div class="none">'+esc(t("rpEmpty"))+"</div>";
+  const n=rpSel.size;
+  $("rpSel").textContent=n?t("rpSelN",n):""; $("rpDelSel").disabled=!n;
+  $("rpAll").checked=!!list.length&&n===list.length; $("rpAll").disabled=!list.length;
 }
-async function reportAction(id,a){
-  if(!isAdmin) return;
-  const r=reports.find(x=>x.id===id); if(!r) return;
+async function deleteReports(ids){
   try{
-    if(a==="del"){
-      if(!confirm(t("rpDelConfirm"))) return;
-      const {error}=await sb.from("user_reports").delete().eq("id",id); if(error) throw error;
-      reports=reports.filter(x=>x.id!==id);
-    }else if(RP_STATUS.includes(a)){
-      const {error}=await sb.from("user_reports").update({status:a,updated_at:new Date().toISOString()}).eq("id",id); if(error) throw error;
-      r.status=a;
-    }
-    updateReportBadge(); renderReports();
+    const {error}=await sb.from("user_reports").delete().in("id",ids);
+    if(error) throw error;
+    reports=reports.filter(r=>!ids.includes(r.id)); rpSel=new Set(); updateReportBadge(); renderReports();
   }catch(e){ console.error(e); toast(t("saveFail",(e&&e.message)||e),1,null,null,7000); }
 }
+function deleteSelectedReports(){
+  if(!isAdmin||!rpSel.size) return;
+  const ids=[...rpSel], all=ids.length===reports.length&&ids.length>1;
+  if(!confirm(t(all?"rpDelAllConfirm":"rpDelSelConfirm",ids.length))) return;
+  if(all&&!confirm(t("rpDelAllConfirm2",ids.length))) return;   // everything selected: ask twice
+  deleteReports(ids);
+}
+function openReports(){ if(!isAdmin) return; $("rpSearch").value=""; rpSel=new Set(); renderReports(); open("ovReports"); refetchReports(); }
 $("infoReport").onclick=()=>{shut("ovInfo");openReport()};
 $("rpCancel").onclick=()=>shut("ovReport");
 $("rpSend").onclick=submitReport;
 $("rpMsg").addEventListener("input",()=>{$("rpCnt").textContent=$("rpMsg").value.length+" / 1000";setErr("rpMsg","")});
 $("rpTypes").onclick=e=>{const c=e.target.closest("[data-v]"); if(!c) return; rpType=c.dataset.v; $("rpTypes").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c)); setErr("rpTypes","")};
-function openReports(){ if(!isAdmin) return; rpFilter="all"; $("rpSearch").value=""; renderReports(); open("ovReports"); refetchReports(); }
-async function deleteAllReports(){
-  if(!isAdmin||!reports.length) return;
-  if(!confirm(t("rpDelAllConfirm",reports.length))) return;
-  try{
-    const {error}=await sb.from("user_reports").delete().neq("id",""); if(error) throw error;
-    reports=[]; updateReportBadge(); renderReports();
-  }catch(e){ console.error(e); toast(t("saveFail",(e&&e.message)||e),1,null,null,7000); }
-}
-$("bReports").onclick=openReports;
 $("infoReports").onclick=()=>{shut("ovInfo");openReports()};
-$("rpDelAll").onclick=deleteAllReports;
 $("rpMgrClose").onclick=()=>shut("ovReports");
-$("rpSearch").addEventListener("input",renderReports);
-$("rpTabs").onclick=e=>{const c=e.target.closest("[data-f]"); if(c){rpFilter=c.dataset.f; renderReports()}};
-$("rpList").onclick=e=>{const b=e.target.closest("[data-a]"), card=e.target.closest("[data-id]"); if(b&&card) reportAction(card.dataset.id,b.dataset.a)};
-setInterval(()=>{ if(isAdmin&&!document.hidden) refetchReports(); },15000);
+new MutationObserver(()=>{ if(!$("ovReports").classList.contains("show")) markReportsSeen(); }).observe($("ovReports"),{attributes:true,attributeFilter:["class"]}); // number clears once the list is closed
+$("rpSearch").addEventListener("input",()=>{rpSel=new Set();renderReports()});
+$("rpList").addEventListener("change",e=>{const c=e.target.closest(".rp-card"); if(!c||e.target.type!=="checkbox") return; e.target.checked?rpSel.add(c.dataset.id):rpSel.delete(c.dataset.id); renderReports()});
+$("rpAll").onchange=()=>{ rpSel=$("rpAll").checked?new Set(rpVisible().map(r=>r.id)):new Set(); renderReports() };
+$("rpDelSel").onclick=deleteSelectedReports;
+setInterval(()=>{ if((isAdmin||isAdminDevice())&&!document.hidden) refetchReports(); },15000);
 
 /* ---------- Event wiring ---------- */
 $("q").addEventListener("input",()=>{if($("q").value)browse=false;render()});
