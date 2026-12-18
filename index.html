@@ -12,6 +12,9 @@
 <script>
 (function(){var t="light";try{var s=localStorage.getItem("mcpDict.theme");t=s==="dark"?"dark":s==="light"?"light":(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}document.documentElement.dataset.theme=t})();
 </script>
+<script>
+(function(){var ok=0;try{ok=(sessionStorage.getItem("mcpDict.auth")==="1"||localStorage.getItem("mcpDict.auth")==="1")?1:0}catch(e){}document.documentElement.dataset.auth=ok?"1":"0"})();
+</script>
 <style>
 :root{--bg:#F7F8FA;--panel:#fff;--hover:#F0F2F5;--line:#E7E9EE;--line2:#D8DBE2;--tx:#0F1218;--mut:#6A7280;--faint:#A0A6B2;--ink:#0F1218;--onInk:#fff;--acc:#2D4BDB;--accBg:rgba(45,75,219,.14);--red:#D23B3B;--green:#16a34a;--shadow:0 1px 2px rgba(15,18,24,.04),0 8px 24px rgba(15,18,24,.05);--rail:64px;color-scheme:light}
 [data-theme=dark]{--bg:#0A0B0D;--panel:#111215;--hover:#181A1E;--line:#212328;--line2:#2E3138;--tx:#EDEEF0;--mut:#8C919B;--faint:#5C616B;--ink:#EDEEF0;--onInk:#0A0B0D;--acc:#93A6FF;--accBg:rgba(147,166,255,.24);--red:#F26B6B;--green:#4ade80;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
@@ -78,6 +81,9 @@ label{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin:16p
 .modal input,.modal select,.modal textarea{width:100%;padding:11px 12px;font-size:14.5px;background:var(--bg);border:1px solid var(--line2);border-radius:10px}
 .modal input:focus,.modal select:focus,.modal textarea:focus{outline:none;border-color:var(--tx);box-shadow:0 0 0 4px var(--accBg)}
 .modal textarea{resize:vertical}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:26px}.row.sb{justify-content:space-between}
+.info-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:22px;flex-wrap:nowrap}
+.info-actions .btn{flex:0 0 auto;white-space:nowrap}
+.info-actions #infoClose{margin-left:0}
 .vh{font-size:34px;font-weight:600;letter-spacing:-.03em;margin:0 0 8px;line-height:1.2}
 .dl{margin:12px 0 0}.dl div{padding:14px 0;border-top:1px solid var(--line)}.dl dt{font-size:12.5px;color:var(--mut);font-weight:500}.dl dd{margin:4px 0 0;line-height:1.6;font-size:15px}
 #toast{position:fixed;bottom:28px;left:calc(50% - var(--rail)/2);transform:translate(-50%,16px);background:var(--ink);color:var(--onInk);font-size:14px;font-weight:500;padding:11px 20px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:20;box-shadow:var(--shadow);max-width:calc(100vw - 100px)}
@@ -173,9 +179,75 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
 .pv .more{padding:8px 12px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line)}
 #toast.act{pointer-events:auto}
 #toast .tact{margin-left:12px;background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;padding:0}
+/* ---------- Sign-in gate ---------- */
+#gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg);overflow:auto}
+html[data-auth="1"] #gate{display:none}
+html[data-auth="0"] body>*:not(#gate){display:none!important}
+/* Gate controls: vertical language + theme, bottom-right */
+.g-controls{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2}
+.g-lang{display:flex;flex-direction:column;gap:2px;width:42px;padding:3px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.g-lang button{border:0;background:none;height:26px;width:100%;border-radius:9px;font-size:11px;font-weight:600;color:var(--mut);padding:0;transition:background .15s,color .15s}
+.g-lang button:hover{color:var(--tx)}.g-lang button.on{background:var(--ink);color:var(--onInk)}
+.g-theme{width:42px;height:42px;border:0;border-radius:12px;background:none;color:var(--mut);display:grid;place-items:center;padding:0;transition:background .15s,color .15s}
+.g-theme:hover{background:var(--hover);color:var(--tx)}
+.g-theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.g-theme .i-sun{display:none}[data-theme=dark] .g-theme .i-sun{display:block}[data-theme=dark] .g-theme .i-moon{display:none}
+@media (max-width:420px){
+  .g-controls{right:max(10px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));gap:8px}
+  .g-lang{width:38px}.g-theme{width:38px;height:38px}
+}
+.g-card{width:100%;max-width:380px;padding:36px 32px 30px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.g-logo{font-size:26px;font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:0 0 24px}
+.g-card h1{margin:0 0 24px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.g-l{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.g-field{position:relative}
+.g-field input{width:100%;height:48px;padding:0 48px 0 14px;font-size:16px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;transition:border-color .15s,box-shadow .15s}
+.g-field input:focus{outline:none;border-color:var(--tx);box-shadow:0 0 0 4px var(--accBg)}
+.g-field input.invalid{border-color:var(--red)}
+.g-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--mut);display:grid;place-items:center;padding:0}
+.g-eye:hover{background:var(--hover);color:var(--tx)}
+.g-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.g-field input::-ms-reveal,.g-field input::-ms-clear{display:none}
+.g-eye .i-off{display:none}.g-eye.on .i-off{display:block}.g-eye.on .i-on{display:none}
+.g-err{color:var(--red);font-size:13px;margin:8px 2px 0}
+.g-rem{display:flex;align-items:center;gap:9px;margin:16px 2px 0;font-size:13.5px;color:var(--mut);cursor:pointer;user-select:none}
+.g-rem input{width:16px;height:16px;margin:0;accent-color:var(--ink)}
+.g-btn{width:100%;height:48px;margin-top:22px;border:1px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--onInk);font-size:15px;font-weight:500;transition:opacity .15s}
+.g-btn:hover{opacity:.88}.g-btn:disabled{opacity:.4;cursor:not-allowed}
+.g-ver{margin-top:20px;font-size:12px;color:var(--faint)}
+@keyframes g-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.g-field.shake{animation:g-shake .32s}
+@media (prefers-reduced-motion:reduce){.g-field.shake{animation:none}}
+@media (max-width:420px){.g-card{padding:30px 22px 24px}}
 </style>
 </head>
 <body>
+<!-- Sign-in gate (shown until the program password is entered) -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <form class="g-card" id="gateForm" autocomplete="on" novalidate>
+    <div class="g-logo">MCP Dictionary</div>
+    <h1 id="gTitle" data-i="gateTitle">Sign in</h1>
+    <label class="g-l" for="gatePass" data-i="gatePassLabel">Password</label>
+    <div class="g-field" id="gateField">
+      <input id="gatePass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-describedby="gateErr">
+      <button type="button" class="g-eye" id="gEye" aria-pressed="false">
+        <svg class="i-on" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </button>
+    </div>
+    <div class="g-err" id="gateErr" role="alert" hidden></div>
+    <label class="g-rem"><input type="checkbox" id="gateRemember"><span data-i="gateRemember">Keep me signed in on this device</span></label>
+    <button type="submit" class="g-btn" id="gateGo" data-i="gateBtn">Sign in</button>
+  </form>
+  <div class="g-ver" id="gVer"></div>
+  <div class="g-controls">
+    <div class="g-lang" role="group" aria-label="Language"><button type="button" data-gl="en">EN</button><button type="button" data-gl="th">TH</button></div>
+    <button type="button" class="g-theme" id="gTheme" data-ti="tipTheme" aria-label="Theme">
+      <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>
+    </button>
+  </div>
+</div>
 <div class="sync off" id="syncStatus"><span class="dot"></span><span id="syncText">Connecting…</span></div>
 <nav class="rail" aria-label="Actions">
   <button class="rb on" id="bAdd" data-ti="tipAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -369,7 +441,12 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
     <span data-i="developedBy">Developed by</span> <span id="devName">Tongchai Iamchom</span><br>
     <span style="font-size:12px">ENG/DC2</span>
   </div>
-  <div class="row sb"><button class="btn" id="infoReport" data-i="rpBtn">Report a problem</button><button class="btn" id="infoReports" style="position:relative" hidden><span data-i="rpMgrTitle"></span><span class="bd" id="infoRpN" hidden></span></button><button class="btn pri" id="infoClose" data-i="close" style="margin-left:auto">Close</button></div>
+  <div class="info-actions">
+    <button class="btn" id="infoReport" data-i="rpBtn">Report a problem</button>
+    <button class="btn" id="infoReports" style="position:relative" hidden><span data-i="rpMgrTitle"></span><span class="bd" id="infoRpN" hidden></span></button>
+    <button class="btn" id="infoLogout" data-i="signOut">Sign out</button>
+    <button class="btn pri" id="infoClose" data-i="close">Close</button>
+  </div>
 </div></div>
 
 <!-- Report a problem (User) -->
@@ -425,9 +502,16 @@ input[type=search]::-ms-clear{display:none;width:0;height:0}
  * (add / edit / delete terms, approve / reject requests, import / export data).
  * Version tracks the PROGRAM. Data is independent.
  * ====================================================================================== */
-const APP_VERSION = "v2.8.0";
-const APP_UPDATED = "14-Dec-26";
+const APP_VERSION = "v3.0.0";
+const APP_UPDATED = "18-Dec-26";
 const CHANGELOG = [
+  {version:"v3.0.0", date:"18-Dec-26", changes:[
+    "Sign-in required before using the program (password screen on start-up with MCP Dictionary wordmark, show / hide password)",
+    "Optional “Keep me signed in on this device”; otherwise sign-in lasts until the browser tab is closed",
+    "5 wrong attempts lock the form for 30 seconds",
+    "Gate: language + dark/light mode controls as a vertical group at the bottom-right (matches main app rail style)",
+    "Info dialog: Sign out button for both User and Admin (returns to the sign-in screen); action buttons aligned on one row",
+    "Admin login (Admin Mode) is unchanged"]},
   {version:"v2.8.0", date:"14-Dec-26", changes:["Admin shield icon shows the number of unread user reports (added to pending requests) on devices that have logged in as admin before; after login the number moves to the Info icon / button and clears once the list is closed"]},
   {version:"v2.7.2", date:"14-Dec-26", changes:["Reports list: “N selected” label moved next to the trash icon"]},
   {version:"v2.7.1", date:"14-Dec-26", changes:[
@@ -517,6 +601,8 @@ en:{
   tipAdd:"Add / Request new term", tipBrowse:"Browse all terms", tipHist:"Search history", tipReqStatus:"Request status", tipTrash:"Trash", tipBackup:"Export / Import", tipLang:"Language", tipDark:"Switch to dark mode", tipLight:"Switch to light mode", tipTheme:"Switch light / dark mode", tipReq:"Request management", tipAdmin:"Admin login", tipLogout:"Logout (switch to User Mode)", tipInfo:"Application info",
   reqStatusTitle:"Request Status", reqStatusEmpty:"No requests yet", lRequester:"Requester name", colRequester:"Requester",
   loginTitle:"Admin Login", loginDesc:"Enter the admin password to switch to Admin Mode.", loginPassLabel:"Password", loginPassPh:"Password", loginBtn:"Login",
+  gateTitle:"Sign in", gatePassLabel:"Password", gateShow:"Show password", gateHide:"Hide password", gateRemember:"Keep me signed in on this device", gateBtn:"Sign in", gateEmpty:"Enter the password", gateFail:"Incorrect password. Please try again.", gateWait:n=>"Too many attempts. Try again in "+n+" s.",
+  signOut:"Sign out", signOutOk:"Signed out", confirmSignOut:"Sign out of MCP Dictionary?",
   developedBy:"Developed by", developerName:"Tongchai Iamchom", versionLabel:"Version", lastUpdatedLabel:"Last Updated",
   reqTitle:"Request Management", reqDesc:"Review user ADD / DELETE requests. Newest first.", reqSearchPh:"Search requests…", editReqTitle:"Edit Request",
   selectAll:"Select all", selected:n=>n+" selected", approve:"Approve", reject:"Reject",
@@ -559,6 +645,8 @@ th:{
   tipAdd:"เพิ่ม / ขอเพิ่มคำศัพท์", tipBrowse:"เรียกดูทั้งหมด", tipHist:"ประวัติการค้นหา", tipReqStatus:"สถานะคำขอ", tipTrash:"ถังขยะ", tipBackup:"ส่งออก / นำเข้า", tipLang:"ภาษา", tipDark:"สลับโหมดกลางคืน", tipLight:"สลับโหมดสว่าง", tipTheme:"สลับโหมดสว่าง / โหมดกลางคืน", tipReq:"จัดการคำขอ", tipAdmin:"เข้าสู่ระบบแอดมิน", tipLogout:"ออกจากระบบ (กลับเป็นผู้ใช้)", tipInfo:"ข้อมูลแอปพลิเคชัน",
   reqStatusTitle:"สถานะคำขอ", reqStatusEmpty:"ยังไม่มีคำขอ", lRequester:"ชื่อผู้ขอ", colRequester:"ผู้ขอ",
   loginTitle:"เข้าสู่ระบบแอดมิน", loginDesc:"กรอกรหัสผ่านเพื่อสลับไปโหมดแอดมิน", loginPassLabel:"รหัสผ่าน", loginPassPh:"รหัสผ่าน", loginBtn:"เข้าสู่ระบบ",
+  gateTitle:"เข้าสู่ระบบ", gatePassLabel:"รหัสผ่าน", gateShow:"แสดงรหัสผ่าน", gateHide:"ซ่อนรหัสผ่าน", gateRemember:"จำการเข้าสู่ระบบบนอุปกรณ์นี้", gateBtn:"เข้าสู่ระบบ", gateEmpty:"กรุณากรอกรหัสผ่าน", gateFail:"รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", gateWait:n=>"ลองผิดหลายครั้งเกินไป ลองใหม่ได้ในอีก "+n+" วินาที",
+  signOut:"ออกจากระบบ", signOutOk:"ออกจากระบบแล้ว", confirmSignOut:"ต้องการออกจากระบบ MCP Dictionary หรือไม่?",
   developedBy:"พัฒนาโดย", developerName:"ธงไชย เอี่ยมชม", versionLabel:"เวอร์ชัน", lastUpdatedLabel:"อัปเดตล่าสุด",
   reqTitle:"จัดการคำขอ", reqDesc:"ตรวจสอบคำขอเพิ่ม / ลบ จากผู้ใช้ เรียงจากใหม่สุดก่อน", reqSearchPh:"ค้นหารายการคำขอ…", editReqTitle:"แก้ไขคำขอ",
   selectAll:"เลือกทั้งหมด", selected:n=>"เลือก "+n+" รายการ", approve:"อนุมัติ", reject:"ปฏิเสธ",
@@ -601,6 +689,8 @@ function setLang(l){
   document.querySelectorAll("[data-ti]").forEach(el=>{const k=el.dataset.ti;if(L[lang][k])el.dataset.tip=t(k)});
   document.querySelectorAll("[data-title]").forEach(el=>{const k=el.dataset.title;if(L[lang][k]){el.title=t(k);el.setAttribute("aria-label",t(k))}});
   $("bLang").querySelectorAll("span").forEach(s=>s.classList.toggle("on",s.dataset.l===lang));
+  document.querySelectorAll("[data-gl]").forEach(b=>b.classList.toggle("on",b.dataset.gl===lang));
+  if(typeof gateLabels==="function") gateLabels();
   if($("infoVer")) $("infoVer").textContent = t("versionLabel") + ": " + APP_VERSION;
   if($("infoUpdated")) $("infoUpdated").textContent = t("lastUpdatedLabel") + ": " + APP_UPDATED;
   if($("reqSearch")) $("reqSearch").placeholder = t("reqSearchPh");
@@ -615,7 +705,9 @@ function setLang(l){
 }
 function updateThemeTip(){
   const isDark = document.documentElement.dataset.theme === "dark";
-  if($("bTheme")) $("bTheme").dataset.tip = isDark ? t("tipLight") : t("tipDark");
+  const tip = isDark ? t("tipLight") : t("tipDark");
+  if($("bTheme")) $("bTheme").dataset.tip = tip;
+  if($("gTheme")){ $("gTheme").dataset.tip = tip; $("gTheme").setAttribute("aria-label", tip); $("gTheme").title = tip; }
 }
 function setTheme(th){
   document.documentElement.dataset.theme = th;
@@ -1656,15 +1748,79 @@ $("erCancel").onclick = () => shut("ovEditReq");
 document.querySelectorAll(".ov").forEach(o=>o.addEventListener("mousedown",e=>{if(e.target===o)o.classList.remove("show")}));
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape") document.querySelectorAll(".ov.show").forEach(o=>o.classList.remove("show"));
-  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector(".ov.show")){e.preventDefault();$("q").focus()}
+  if(e.key==="/"&&document.documentElement.dataset.auth==="1"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector(".ov.show")){e.preventDefault();$("q").focus()}
 });
 ["fAbbr","fFull","fTh"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")saveForm()}));
+
+/* ---------- Sign-in gate ----------
+   NOTE: frontend-only protection (like ADMIN_PASSWORD) — it keeps casual visitors out
+   but is not real security, because the password is visible in the page source. */
+const GATE_PASSWORD = "MCP1234567890";
+const AKEY = "mcpDict.auth";
+let appStarted = false, gateFails = 0, gateLockUntil = 0, gateTimer = null;
+const isAuthed = () => { try{ return sessionStorage.getItem(AKEY)==="1" || localStorage.getItem(AKEY)==="1" }catch(e){ return false } };
+function gateErr(msg){ const e=$("gateErr"); e.textContent=msg||""; e.hidden=!msg; $("gatePass").classList.toggle("invalid",!!msg); }
+function gateLabels(){
+  const eye=$("gEye"); if(!eye) return;
+  const on=eye.classList.contains("on");
+  eye.setAttribute("aria-label",t(on?"gateHide":"gateShow")); eye.title=t(on?"gateHide":"gateShow");
+}
+function startApp(){
+  document.documentElement.dataset.auth="1";
+  if(appStarted) return; appStarted=true;
+  loadAll().then(subscribe);
+}
+function gateLock(){
+  gateLockUntil=Date.now()+30000; gateFails=0; $("gateGo").disabled=true;
+  clearInterval(gateTimer);
+  const tick=()=>{
+    const left=Math.ceil((gateLockUntil-Date.now())/1000);
+    if(left<=0){ clearInterval(gateTimer); gateLockUntil=0; $("gateGo").disabled=false; gateErr(""); $("gatePass").focus(); return; }
+    gateErr(t("gateWait",left));
+  };
+  tick(); gateTimer=setInterval(tick,1000);
+}
+$("gateForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(Date.now()<gateLockUntil) return;
+  const v=$("gatePass").value;
+  if(!v){ gateErr(t("gateEmpty")); $("gatePass").focus(); return; }
+  if(v===GATE_PASSWORD){
+    try{ ($("gateRemember").checked?localStorage:sessionStorage).setItem(AKEY,"1"); }catch(err){}
+    gateErr(""); $("gatePass").value=""; startApp(); return;
+  }
+  gateFails++;
+  const f=$("gateField"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+  $("gatePass").select();
+  if(gateFails>=5) gateLock(); else gateErr(t("gateFail"));
+});
+$("gatePass").addEventListener("input",()=>{ if(!gateLockUntil) gateErr(""); });
+$("gEye").onclick=()=>{
+  const eye=$("gEye"), show=$("gatePass").type==="password";
+  $("gatePass").type=show?"text":"password"; eye.classList.toggle("on",show); eye.setAttribute("aria-pressed",String(show));
+  gateLabels(); $("gatePass").focus();
+};
+document.querySelectorAll("[data-gl]").forEach(b=>b.onclick=()=>setLang(b.dataset.gl));
+$("gVer").textContent=APP_VERSION;
+if($("gTheme")) $("gTheme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+
+function signOutApp(){
+  if(!confirm(t("confirmSignOut"))) return;
+  try{ sessionStorage.removeItem(AKEY); localStorage.removeItem(AKEY); }catch(e){}
+  isAdmin=false;
+  document.documentElement.dataset.auth="0";
+  updateModeUI();
+  document.querySelectorAll(".ov.show").forEach(o=>o.classList.remove("show"));
+  try{ $("gatePass").value=""; gateErr(""); $("gatePass").focus(); }catch(e){}
+  toast(t("signOutOk"));
+}
+if($("infoLogout")) $("infoLogout").onclick=signOutApp;
 
 /* Init */
 hist = read(HKEY,[]);
 setLang((()=>{try{return localStorage.getItem(LKEY)||"en"}catch(e){return"en"}})());
 updateModeUI();
-loadAll().then(subscribe);
+if(isAuthed()) startApp(); else $("gatePass").focus();
 </script>
 </body>
 </html>
